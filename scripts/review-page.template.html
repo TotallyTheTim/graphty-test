@@ -161,6 +161,40 @@
         return ctx;
       }
 
+      // The pull request faded, with every pixel that differs from the baseline painted green (like Chromatic).
+      function drawHighlight(canvas, before, after, box, width) {
+        const native = (img) => {
+          const c = document.createElement("canvas");
+          c.width = box.w;
+          c.height = box.h;
+          const ctx = c.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(img, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+          return { c, px: ctx.getImageData(0, 0, box.w, box.h).data };
+        };
+        const a = native(before), b = native(after);
+        const mask = document.createElement("canvas");
+        mask.width = box.w;
+        mask.height = box.h;
+        const mctx = mask.getContext("2d");
+        const out = mctx.createImageData(box.w, box.h);
+        for (let i = 0; i < out.data.length; i += 4) {
+          const d = Math.abs(a.px[i] - b.px[i]) + Math.abs(a.px[i + 1] - b.px[i + 1]) + Math.abs(a.px[i + 2] - b.px[i + 2]) + Math.abs(a.px[i + 3] - b.px[i + 3]);
+          if (d > 24) { out.data[i] = 0; out.data[i + 1] = 200; out.data[i + 2] = 83; out.data[i + 3] = 235; }
+        }
+        mctx.putImageData(out, 0, 0);
+        const scale = width / box.w;
+        canvas.width = Math.round(box.w * scale);
+        canvas.height = Math.round(box.h * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = scale < 1;
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 0.3;
+        ctx.drawImage(b.c, 0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 1;
+        ctx.drawImage(mask, 0, 0, canvas.width, canvas.height);
+      }
+
       function targetWidth(box, available) {
         // Screenshots are at 2x: 1 CSS pixel is 2 image pixels. "1x" shows the crop at its natural CSS size.
         if (state.zoom === "fit") return Math.min(available, box.w * 4);
@@ -271,6 +305,11 @@
           else { left.canvas.replaceWith(Object.assign(document.createElement("div"), { className: "empty", textContent: "No baseline image" })); }
           if (after) draw(right.canvas, after, box, w);
           wrap.append(left.f, right.f);
+        } else if (view === "highlight") {
+          wrap.className = "single";
+          const f = figure("Highlight: changed pixels in green over the pull request, faded");
+          drawHighlight(f.canvas, before, after, box, targetWidth(box, available));
+          wrap.append(f.f);
         } else if (view === "overlay") {
           wrap.className = "single";
           const f = figure("Difference: identical pixels are black");
@@ -297,7 +336,7 @@
         const views = $("views");
         views.replaceChildren();
         if (item.before && item.after) {
-          for (const [key, label] of [["side", "Side by side"], ["overlay", "Difference"], ["flash", "Flash"]]) {
+          for (const [key, label] of [["side", "Side by side"], ["highlight", "Highlight"], ["overlay", "Difference"], ["flash", "Flash"]]) {
             const b = document.createElement("button");
             b.className = "btn";
             b.setAttribute("aria-pressed", String(state.view === key));
