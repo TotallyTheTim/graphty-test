@@ -1,0 +1,120 @@
+name: Storybook preview
+
+# Builds Storybook and publishes it to the gh-pages branch, which GitHub Pages serves:
+#   main            -> https://<owner>.github.io/<repo>/
+#   pull request N  -> https://<owner>.github.io/<repo>/pr/N/   (removed when the PR closes)
+# The visual changes themselves are reviewed with `visual-review serve` (see README).
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+        types: [opened, synchronize, reopened, closed]
+
+permissions:
+    contents: write
+    pull-requests: write
+
+env:
+    PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+
+jobs:
+    publish:
+        name: Publish Storybook
+        if: github.event_name == 'push' || (github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository)
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        concurrency:
+            group: storybook-preview-${{ github.ref }}
+            cancel-in-progress: true
+        steps:
+            - uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22.x
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+              env:
+                  HUSKY: "0"
+            - run: pnpm run storybook:build
+
+            - uses: actions/checkout@v7
+              with:
+                  ref: gh-pages
+                  path: pages
+
+            - name: Publish to gh-pages
+              env:
+                  PR: ${{ github.event.pull_request.number }}
+              run: |
+                  cd pages
+                  if [ -n "$PR" ]; then
+                      mkdir -p "pr/$PR"
+                      rsync -a --delete ../dist/storybook/ "pr/$PR/"
+                      what="pull request $PR"
+                  else
+                      rsync -a --delete --exclude=/pr/ --exclude=/.git/ --exclude=/.nojekyll ../dist/storybook/ ./
+                      what="main ${GITHUB_SHA::7}"
+                  fi
+                  touch .nojekyll
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add -A
+                  if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+                  git commit -qm "Storybook preview: $what"
+                  for attempt in 1 2 3 4 5; do
+                      git push origin HEAD:gh-pages && exit 0
+                      git pull --rebase origin gh-pages
+                  done
+                  exit 1
+
+            - name: Link the preview
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PR: ${{ github.event.pull_request.number }}
+                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+              run: |
+                  if [ -z "$PR" ]; then
+                      echo "Storybook preview of main: $PAGES_URL/ (live about a minute after this run)" >> "$GITHUB_STEP_SUMMARY"
+                      exit 0
+                  fi
+                  url="$PAGES_URL/pr/$PR/"
+                  {
+                      echo "<!-- storybook-preview -->"
+                      echo "### Storybook preview and visual review"
+                      echo
+                      echo "**Preview:** $url (live about a minute after the [workflow run]($RUN_URL) finishes)"
+                      echo
+                      echo "**Review visual changes:** in a checkout of this repo, with \`gh\` logged in and \`git-lfs\` installed, run \`PORT=4800 npx visual-review serve\` and open the printed URL. Accept or reject each difference, then press Finish. The **Visual gate** check passes once everything is decided."
+                  } > comment.md
+                  id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate -q '.[] | select(.body | contains("<!-- storybook-preview -->")) | .id' | head -1)
+                  if [ -n "$id" ]; then
+                      gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@comment.md
+                  else
+                      gh pr comment "$PR" --body-file comment.md
+                  fi
+
+    cleanup:
+        name: Remove the preview
+        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+        runs-on: ubuntu-24.04
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: gh-pages
+            - name: Delete pr/${{ github.event.pull_request.number }}
+              env:
+                  PR: ${{ github.event.pull_request.number }}
+              run: |
+                  [ -d "pr/$PR" ] || { echo "No preview to remove"; exit 0; }
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git rm -rq "pr/$PR"
+                  git commit -qm "Remove Storybook preview of pull request $PR"
+                  for attempt in 1 2 3 4 5; do
+                      git push origin HEAD:gh-pages && exit 0
+                      git pull --rebase origin gh-pages
+                  done
+                  exit 1

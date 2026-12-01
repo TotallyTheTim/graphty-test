@@ -1,0 +1,4 @@
+nodeLinker: isolated
+autoInstallPeers: false
+onlyBuiltDependencies:
+  - esbuild

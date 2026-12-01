@@ -1,0 +1,17 @@
+{
+  "defaultBranch": "main",
+  "workflow": "visual-review.yml",
+  "baselines": "visual-baselines",
+  "workDir": ".visual-review",
+  "commitPrefix": "test",
+  "issueLabels": [
+    "bug"
+  ],
+  "projects": {
+    "storybook": {
+      "storybook": "dist/storybook",
+      "build": "pnpm run storybook:build",
+      "workers": 4
+    }
+  }
+}

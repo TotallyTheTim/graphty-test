@@ -1,0 +1,2 @@
+# Visual review baselines are stored in Git LFS.
+visual-baselines/**/*.png filter=lfs diff=lfs merge=lfs -text
