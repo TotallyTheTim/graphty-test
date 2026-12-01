@@ -13,7 +13,6 @@ on:
 
 permissions:
     contents: write
-    pull-requests: write
 
 env:
     PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
@@ -71,29 +70,10 @@ jobs:
 
             - name: Link the preview
               env:
-                  GH_TOKEN: ${{ github.token }}
                   PR: ${{ github.event.pull_request.number }}
-                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
               run: |
-                  if [ -z "$PR" ]; then
-                      echo "Storybook preview of main: $PAGES_URL/ (live about a minute after this run)" >> "$GITHUB_STEP_SUMMARY"
-                      exit 0
-                  fi
-                  url="$PAGES_URL/pr/$PR/"
-                  {
-                      echo "<!-- storybook-preview -->"
-                      echo "### Storybook preview and visual review"
-                      echo
-                      echo "**Preview:** $url (live about a minute after the [workflow run]($RUN_URL) finishes)"
-                      echo
-                      echo "**Review visual changes:** in a checkout of this repo, with \`gh\` logged in and \`git-lfs\` installed, run \`PORT=4800 npx visual-review serve\` and open the printed URL. Accept or reject each difference, then press Finish. The **Visual gate** check passes once everything is decided."
-                  } > comment.md
-                  id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate -q '.[] | select(.body | contains("<!-- storybook-preview -->")) | .id' | head -1)
-                  if [ -n "$id" ]; then
-                      gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@comment.md
-                  else
-                      gh pr comment "$PR" --body-file comment.md
-                  fi
+                  if [ -n "$PR" ]; then url="$PAGES_URL/pr/$PR/"; else url="$PAGES_URL/"; fi
+                  echo "Storybook preview: $url (live about a minute after this run). The pull request comment is kept by Visual review." >> "$GITHUB_STEP_SUMMARY"
 
     cleanup:
         name: Remove the preview

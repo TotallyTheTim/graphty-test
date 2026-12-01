@@ -1,0 +1,110 @@
+name: Visual summary
+
+# Called by "Visual review" after the capture. Publishes a read-only page of the PR's visual changes (before,
+# after, difference) next to the Storybook preview and keeps one PR comment with the counts and the links:
+#   https://<owner>.github.io/<repo>/pr/N/          Storybook
+#   https://<owner>.github.io/<repo>/pr/N/review/   visual changes
+# Deciding (accept, reject, Finish) stays in `visual-review serve`; the comment links a Codespace that runs it.
+
+on:
+    workflow_call:
+
+env:
+    PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+
+jobs:
+    summary:
+        name: Visual summary
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        env:
+            PR: ${{ github.event.pull_request.number }}
+            HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+            HEAD_BRANCH: ${{ github.head_ref }}
+            RUN_ID: ${{ github.run_id }}
+            GH_TOKEN: ${{ github.token }}
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Check out the baselines of the pull request's head
+              uses: actions/checkout@v7
+              with:
+                  ref: ${{ github.event.pull_request.head.sha }}
+                  path: head
+                  lfs: true
+                  sparse-checkout: visual-baselines
+                  sparse-checkout-cone-mode: true
+
+            - uses: actions/checkout@v7
+              with:
+                  ref: gh-pages
+                  path: pages
+
+            - name: Download the capture
+              id: capture
+              continue-on-error: true
+              uses: actions/download-artifact@v8
+              with:
+                  name: visual-storybook-${{ github.run_attempt }}
+                  path: captures
+
+            - name: Build the page
+              if: steps.capture.outcome == 'success'
+              run: |
+                  mkdir -p head/visual-baselines/storybook
+                  node scripts/build-review-page.mjs captures head/visual-baselines/storybook review \
+                      --pr "$PR" \
+                      --storybook-url "$PAGES_URL/pr/$PR/" \
+                      --approve-url "https://codespaces.new/$GITHUB_REPOSITORY/tree/$HEAD_BRANCH?quickstart=1" \
+                      | tee build.json
+
+            - name: Publish the page
+              if: steps.capture.outcome == 'success'
+              run: |
+                  cd pages
+                  mkdir -p "pr/$PR/review"
+                  rsync -a --delete ../review/ "pr/$PR/review/"
+                  touch .nojekyll
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add -A
+                  if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+                  git commit -qm "Visual changes of pull request $PR"
+                  for attempt in 1 2 3 4 5; do
+                      git push origin HEAD:gh-pages && exit 0
+                      git pull --rebase origin gh-pages
+                  done
+                  exit 1
+
+            - name: Comment on the pull request
+              run: |
+                  review="$PAGES_URL/pr/$PR/review/"
+                  storybook="$PAGES_URL/pr/$PR/"
+                  approve="https://codespaces.new/$GITHUB_REPOSITORY/tree/$HEAD_BRANCH?quickstart=1"
+                  run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
+                  if [ -f build.json ]; then
+                      table=$(node -e '
+                          const c = JSON.parse(require("fs").readFileSync("build.json", "utf8").split("\n").find(l => l.startsWith("{"))).counts;
+                          const rows = Object.entries(c).map(([s, n]) => `| ${s} | ${n} |`).join("\n");
+                          console.log("| Status | Images |\n|---|---|\n" + rows);')
+                  else
+                      table="The capture did not upload, see the [workflow run]($run)."
+                  fi
+                  {
+                      echo "<!-- visual-summary -->"
+                      echo "### Visual review for \`${HEAD_SHA::7}\`"
+                      echo
+                      echo "$table"
+                      echo
+                      echo "- [Visual changes]($review): before, after and difference per story and theme"
+                      echo "- [Storybook preview]($storybook)"
+                      echo "- [Review and approve]($approve): opens a Codespace that runs the Graphty review page; accept or reject each difference there, then press Finish"
+                      echo
+                      echo "The **Visual gate** check passes once every difference is accepted. Links go live about a minute after this comment appears."
+                  } > comment.md
+                  id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate -q '.[] | select(.body | contains("<!-- visual-summary -->")) | .id' | head -1)
+                  if [ -n "$id" ]; then
+                      gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@comment.md
+                  else
+                      gh pr comment "$PR" --body-file comment.md
+                  fi

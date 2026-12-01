@@ -169,3 +169,14 @@ jobs:
 
             - name: Check visual changes were accepted
               run: npx --yes @graphty/visual-review@0.2.43 gate --captures "$RUNNER_TEMP/visual" --pr "${{ github.event.pull_request.number }}" --base HEAD^1 --head HEAD
+
+    # Not part of the generated workflow: publishes the visual changes page and the PR comment.
+    visual-summary:
+        name: Visual summary
+        needs: visual
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        permissions:
+            contents: write
+            pull-requests: write
+            actions: read
+        uses: ./.github/workflows/visual-summary.yml
