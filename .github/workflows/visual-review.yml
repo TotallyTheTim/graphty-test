@@ -158,15 +158,14 @@ jobs:
                   fetch-depth: 0
                   filter: blob:none
 
+            # One artifact per project: download-artifact only puts a matched artifact in a folder of its own when
+            # several match, and the gate reads <captures>/visual-<project>-<attempt>/results.json.
             - name: Download visual captures
               continue-on-error: true
               uses: actions/download-artifact@v8
               with:
-                  pattern: visual-*
-                  path: ${{ runner.temp }}/visual
-
-            - name: List the downloaded captures
-              run: ls -R "$RUNNER_TEMP/visual" | head -20
+                  name: visual-storybook-${{ github.run_attempt }}
+                  path: ${{ runner.temp }}/visual/visual-storybook-${{ github.run_attempt }}
 
             - name: Check visual changes were accepted
               run: npx --yes @graphty/visual-review@0.2.43 gate --captures "$RUNNER_TEMP/visual" --pr "${{ github.event.pull_request.number }}" --base HEAD^1 --head HEAD
