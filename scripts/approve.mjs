@@ -71,6 +71,7 @@ const result = await finish({
   decisions,
   undecided: 0,
   config,
+  sign: true,
   progress: step => console.log(`  ${step}`),
 });
 console.log(JSON.stringify(result, null, 2));
