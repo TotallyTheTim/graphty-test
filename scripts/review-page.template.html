@@ -43,6 +43,16 @@
       .side figure, .single figure { margin: 0; }
       .side figcaption, .single figcaption { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
       .stage canvas { max-width: 100%; display: block; border: 1px solid var(--line); background: #fff; image-rendering: pixelated; }
+      .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-right: 8px; }
+      .tabs button { padding: 6px 14px; border: 0; background: var(--card); color: var(--fg); font: inherit; cursor: pointer; }
+      .tabs button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+      .tick { margin-left: 6px; color: #3fa66b; font-weight: 700; }
+      .btn.ok { background: #3fa66b; border-color: #3fa66b; color: #fff; font-weight: 600; }
+      .btn.warn { background: #d6372f; border-color: #d6372f; color: #fff; font-weight: 600; }
+      #confirm { width: min(460px, 94vw); padding: 20px; }
+      #confirm h2 { margin: 0 0 8px; font-size: 16px; }
+      #confirm .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+      .banner { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--muted); }
       .empty { padding: 48px; text-align: center; color: var(--muted); }
       .note { color: var(--muted); padding: 8px 16px 0; }
     </style>
@@ -56,6 +66,7 @@
       <a class="btn primary" id="approve" hidden>Review and approve</a>
     </header>
     <main>
+      <p class="banner">Checking an image here only keeps your place on this page (it is saved in this browser). Accepting a baseline is still done in the Review and approve page.</p>
       <div class="filters" id="filters"></div>
       <div id="list"></div>
     </main>
@@ -66,6 +77,7 @@
         <span class="spacer"></span>
         <div class="group-buttons" id="views"></div>
         <div class="group-buttons" id="zooms"></div>
+        <button class="btn ok" id="mark">Mark as checked</button>
         <button class="btn" id="prev">Prev</button>
         <button class="btn" id="next">Next</button>
         <button class="btn" id="close">Close</button>
@@ -73,10 +85,24 @@
       <div class="note" id="dnote"></div>
       <div class="stage" id="stage"></div>
     </dialog>
+    <dialog id="confirm">
+      <h2>Are you sure?</h2>
+      <p id="confirm-text"></p>
+      <div class="actions">
+        <button class="btn" id="confirm-cancel">Cancel</button>
+        <button class="btn warn" id="confirm-ok">Mark all as checked</button>
+      </div>
+    </dialog>
     <script>
       const data = /*DATA*/null;
       const $ = id => document.getElementById(id);
-      const state = { status: "all", mode: "all", view: "side", zoom: "fit", index: -1, visible: [] };
+      const state = { tab: "todo", status: "all", mode: "all", view: "side", zoom: "fit", index: -1, visible: [] };
+      const key = item => item.id + "|" + item.mode;
+      const storageKey = "visual-review:" + data.pr + ":" + data.commit;
+      const stored = (() => { try { return JSON.parse(localStorage.getItem(storageKey) ?? "{}"); } catch { return {}; } })();
+      const checked = new Set(stored.checked ?? []);
+      const viewed = new Set(stored.viewed ?? []);
+      const save = () => { try { localStorage.setItem(storageKey, JSON.stringify({ checked: [...checked], viewed: [...viewed] })); } catch {} };
 
       $("title").textContent = "Visual changes" + (data.pr ? ` in pull request #${data.pr}` : "");
       $("meta").textContent = `${data.total} images captured at ${data.commit}`;
@@ -204,6 +230,17 @@
       function renderFilters() {
         const box = $("filters");
         box.replaceChildren();
+        const tabs = document.createElement("div");
+        tabs.className = "tabs";
+        const todoCount = data.items.filter(i => !checked.has(key(i))).length;
+        for (const [id, label, n] of [["todo", "To be checked", todoCount], ["done", "Checked", data.items.length - todoCount]]) {
+          const b = document.createElement("button");
+          b.setAttribute("aria-pressed", String(state.tab === id));
+          b.textContent = `${label} (${n})`;
+          b.onclick = () => { state.tab = id; render(); };
+          tabs.append(b);
+        }
+        box.append(tabs);
         for (const s of statuses) {
           const n = s === "all" ? data.items.length : data.items.filter(i => i.status === s).length;
           const b = document.createElement("button");
@@ -217,6 +254,16 @@
         for (const m of modes) sel.append(new Option(m === "all" ? "All themes" : m, m, false, m === state.mode));
         sel.onchange = () => { state.mode = sel.value; render(); };
         box.append(sel);
+        const spacer = document.createElement("span");
+        spacer.style.flex = "1";
+        box.append(spacer);
+        if (state.tab === "todo" && state.visible.length > 0) {
+          const all = document.createElement("button");
+          all.className = "btn";
+          all.textContent = `Mark all as checked (${state.visible.length})`;
+          all.onclick = askMarkAll;
+          box.append(all);
+        }
       }
 
       const lazy = new IntersectionObserver(entries => {
@@ -228,14 +275,14 @@
       }, { rootMargin: "300px" });
 
       function render() {
+        state.visible = data.items.filter(i => (state.tab === "done") === checked.has(key(i)) && (state.status === "all" || i.status === state.status) && (state.mode === "all" || i.mode === state.mode));
         renderFilters();
-        state.visible = data.items.filter(i => (state.status === "all" || i.status === state.status) && (state.mode === "all" || i.mode === state.mode));
         const list = $("list");
         list.replaceChildren();
         if (state.visible.length === 0) {
           const e = document.createElement("div");
           e.className = "empty";
-          e.textContent = data.items.length === 0 ? "No visual changes in this pull request." : "Nothing matches these filters.";
+          e.textContent = data.items.length === 0 ? "No visual changes in this pull request." : state.tab === "todo" && checked.size === data.items.length ? "Everything is checked." : "Nothing matches these filters.";
           list.append(e);
           return;
         }
@@ -364,11 +411,39 @@
         $("dstatus").textContent = item.status;
         $("dstatus").className = "badge " + item.status;
         $("dnote").textContent = item.changedPixels == null ? "" : `${item.changedPixels} pixels changed`;
+        viewed.add(key(item));
+        save();
+        $("mark").textContent = checked.has(key(item)) ? "Move back to be checked" : "Mark as checked";
+        $("mark").className = checked.has(key(item)) ? "btn" : "btn ok";
         if (!$("dialog").open) $("dialog").showModal();
         drawButtons();
         drawStage();
       }
 
+      function askMarkAll() {
+        const unopened = state.visible.filter(i => !viewed.has(key(i))).length;
+        $("confirm-text").textContent = unopened > 0
+          ? `There are ${unopened} ${unopened === 1 ? "story" : "stories"} you haven't opened yet. ${state.visible.length} will be marked as checked.`
+          : `All ${state.visible.length} stories were opened. They will be marked as checked.`;
+        $("confirm").showModal();
+      }
+      $("confirm-cancel").onclick = () => $("confirm").close();
+      $("confirm-ok").onclick = () => {
+        for (const i of state.visible) checked.add(key(i));
+        save();
+        $("confirm").close();
+        render();
+      };
+      $("mark").onclick = () => {
+        const item = state.visible[state.index];
+        if (!item) return;
+        if (checked.has(key(item))) checked.delete(key(item)); else checked.add(key(item));
+        save();
+        const at = state.index;
+        render();
+        if (state.visible.length === 0) { $("dialog").close(); return; }
+        open(Math.min(at, state.visible.length - 1));
+      };
       $("close").onclick = () => { clearInterval(flashTimer); $("dialog").close(); };
       $("prev").onclick = () => open((state.index - 1 + state.visible.length) % state.visible.length);
       $("next").onclick = () => open((state.index + 1) % state.visible.length);
