@@ -1,0 +1,14 @@
+{
+  "name": "Visual review",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "features": {
+    "ghcr.io/devcontainers/features/git-lfs:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "postCreateCommand": "git lfs install && corepack enable && pnpm install --frozen-lockfile",
+  "postStartCommand": "bash .devcontainer/start-review.sh",
+  "forwardPorts": [4800],
+  "portsAttributes": {
+    "4800": { "label": "Visual review", "onAutoForward": "silent" }
+  }
+}

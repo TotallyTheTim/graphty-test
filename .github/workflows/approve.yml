@@ -1,0 +1,61 @@
+name: Approve
+
+# Accepts captured images with Graphty's own Finish, started from the visual changes page (Submit approvals) or by
+# hand: gh workflow run approve.yml -f pr=1 -f run_id=<Visual review run id> -f files=all
+# The accept commit is pushed to the pull request branch. A push made with the default GITHUB_TOKEN does not start
+# other workflows, so the Visual gate would not run on it: add a repository secret APPROVE_TOKEN (a fine-grained token
+# with contents and pull requests write) and the push is made with it instead.
+
+on:
+    workflow_dispatch:
+        inputs:
+            pr:
+                description: Pull request number
+                required: true
+            run_id:
+                description: Id of the Visual review run whose capture is accepted
+                required: true
+            files:
+                description: Comma separated image files, or "all"
+                required: true
+
+permissions:
+    contents: write
+    pull-requests: write
+    statuses: write
+    actions: read
+
+concurrency:
+    group: approve-${{ inputs.pr }}
+    cancel-in-progress: false
+
+jobs:
+    approve:
+        name: Approve pull request ${{ inputs.pr }}
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+        env:
+            GH_TOKEN: ${{ secrets.APPROVE_TOKEN || github.token }}
+            PR: ${{ inputs.pr }}
+            RUN_ID: ${{ inputs.run_id }}
+            FILES: ${{ inputs.files }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  lfs: true
+                  token: ${{ secrets.APPROVE_TOKEN || github.token }}
+            - uses: pnpm/action-setup@v6
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22.x
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+              env:
+                  HUSKY: "0"
+            - name: Accept the images
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  if [ "$FILES" = "all" ]; then selection="--all"; else selection="--files $FILES"; fi
+                  node scripts/approve.mjs --run "$RUN_ID" --pr "$PR" $selection

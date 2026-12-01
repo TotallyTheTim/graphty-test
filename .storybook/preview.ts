@@ -2,7 +2,7 @@ import "../src/styles/theme.css";
 
 import { definePreview } from "@storybook/vue3-vite";
 
-const themes = ["light", "ocean", "dark"] as const;
+const themes = ["light", "ocean", "dark", "high-contrast", "midnight", "dark-high-contrast"] as const;
 
 export default definePreview({
   initialGlobals: { theme: "light" },
