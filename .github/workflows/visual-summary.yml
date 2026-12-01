@@ -54,6 +54,7 @@ jobs:
                   mkdir -p head/visual-baselines/storybook
                   node scripts/build-review-page.mjs captures head/visual-baselines/storybook review \
                       --pr "$PR" \
+                      --repo "$GITHUB_REPOSITORY" --run-id "$RUN_ID" \
                       --storybook-url "$PAGES_URL/pr/$PR/" \
                       --approve-url "https://codespaces.new/$GITHUB_REPOSITORY/tree/$HEAD_BRANCH?quickstart=1" \
                       | tee build.json
@@ -96,9 +97,9 @@ jobs:
                       echo
                       echo "$table"
                       echo
-                      echo "- [Visual changes]($review): before, after and difference per story and theme"
+                      echo "- [Visual changes]($review): before, after and difference per story and theme, and where you approve (check the images, then Submit approvals)"
                       echo "- [Storybook preview]($storybook)"
-                      echo "- [Review and approve]($approve): opens a Codespace that runs the Graphty review page; accept or reject each difference there, then press Finish"
+                      echo "- [Review in Graphty]($approve): the full Graphty review page in a Codespace, for rejects and exclusions"
                       echo
                       echo "The **Visual gate** check passes once every difference is accepted. Links go live about a minute after this comment appears."
                   } > comment.md

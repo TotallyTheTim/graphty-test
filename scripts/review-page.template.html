@@ -62,11 +62,12 @@
       <h1 id="title">Visual changes</h1>
       <span class="meta" id="meta"></span>
       <span class="spacer"></span>
+      <button class="btn ok" id="submit" hidden>Submit approvals</button>
       <a class="btn" id="storybook" hidden>Open Storybook</a>
       <a class="btn primary" id="approve" hidden>Review and approve</a>
     </header>
     <main>
-      <p class="banner">Checking an image here only keeps your place on this page (it is saved in this browser). Accepting a baseline is still done in the Review and approve page.</p>
+      <p class="banner" id="banner"></p>
       <div class="filters" id="filters"></div>
       <div id="list"></div>
     </main>
@@ -93,6 +94,13 @@
         <button class="btn warn" id="confirm-ok">Mark all as checked</button>
       </div>
     </dialog>
+    <dialog id="token-dialog">
+      <h2 style="margin-top:0;font-size:16px">GitHub token</h2>
+      <p>Submitting starts the Approve workflow, which needs a fine-grained token for this repository with <b>Actions: read and write</b>. It is kept only in this browser.</p>
+      <input id="token-input" type="password" placeholder="github_pat_..." style="width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)" />
+      <p id="token-error" style="color:#d6372f"></p>
+      <div class="actions" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="token-cancel">Cancel</button><button class="btn ok" id="token-save">Save and submit</button></div>
+    </dialog>
     <script>
       const data = /*DATA*/null;
       const $ = id => document.getElementById(id);
@@ -102,12 +110,29 @@
       const stored = (() => { try { return JSON.parse(localStorage.getItem(storageKey) ?? "{}"); } catch { return {}; } })();
       const checked = new Set(stored.checked ?? []);
       const viewed = new Set(stored.viewed ?? []);
-      const save = () => { try { localStorage.setItem(storageKey, JSON.stringify({ checked: [...checked], viewed: [...viewed] })); } catch {} };
+      const submitted = new Set(stored.submitted ?? []);
+      const save = () => { try { localStorage.setItem(storageKey, JSON.stringify({ checked: [...checked], viewed: [...viewed], submitted: [...submitted] })); } catch {} };
+      const tokenKey = "visual-review:token";
+      const getToken = () => { try { return localStorage.getItem(tokenKey) ?? ""; } catch { return ""; } };
 
       $("title").textContent = "Visual changes" + (data.pr ? ` in pull request #${data.pr}` : "");
       $("meta").textContent = `${data.total} images captured at ${data.commit}`;
       if (data.storybookUrl) { $("storybook").href = data.storybookUrl; $("storybook").hidden = false; }
       if (data.approveUrl) { $("approve").href = data.approveUrl; $("approve").hidden = false; }
+
+      const submittable = item => item.status === "new" || item.status === "changed";
+      const pending = () => data.items.filter(i => checked.has(key(i)) && submittable(i) && !submitted.has(key(i)));
+      function updateSubmit() {
+        const n = pending().length;
+        $("submit").hidden = !data.dispatch;
+        $("submit").textContent = n > 0 ? `Submit approvals (${n})` : "Submit approvals";
+        $("submit").disabled = n === 0;
+        if (!$("banner").dataset.sent) {
+          $("banner").textContent = data.dispatch
+            ? "Checked images are approved when you press Submit approvals: Graphty then commits them as the new baselines on the pull request branch (about a minute). Unseeded images cannot be approved until the default branch has baselines."
+            : "Checking an image here only keeps your place on this page (it is saved in this browser).";
+        }
+      }
 
       const statuses = ["all", ...new Set(data.items.map(i => i.status))];
       const modes = ["all", ...new Set(data.items.map(i => i.mode))];
@@ -228,6 +253,7 @@
       }
 
       function renderFilters() {
+        updateSubmit();
         const box = $("filters");
         box.replaceChildren();
         const tabs = document.createElement("div");
@@ -443,6 +469,35 @@
         render();
         if (state.visible.length === 0) { $("dialog").close(); return; }
         open(Math.min(at, state.visible.length - 1));
+      };
+      async function dispatch(token) {
+        const items = pending();
+        const all = items.length === data.items.filter(submittable).length;
+        const files = all ? "all" : items.map(i => i.after.replace(/^after\//, "")).join(",");
+        const response = await fetch(`https://api.github.com/repos/${data.dispatch.repo}/actions/workflows/approve.yml/dispatches`, {
+          method: "POST",
+          headers: { accept: "application/vnd.github+json", authorization: `Bearer ${token}`, "content-type": "application/json", "x-github-api-version": "2022-11-28" },
+          body: JSON.stringify({ ref: data.dispatch.ref, inputs: { pr: String(data.pr), run_id: String(data.dispatch.runId), files } }),
+        });
+        if (response.status !== 204) throw new Error(response.status === 401 || response.status === 403 ? "GitHub refused the token (it needs Actions write on this repository)." : `GitHub answered ${response.status}.`);
+        for (const i of items) submitted.add(key(i));
+        save();
+        $("banner").dataset.sent = "1";
+        $("banner").innerHTML = `Submitted ${items.length} approvals. <a href="https://github.com/${data.dispatch.repo}/actions/workflows/approve.yml">Follow the Approve workflow</a>; the pull request branch gets the new baselines when it finishes.`;
+        render();
+      }
+      $("submit").onclick = async () => {
+        if (pending().length === 0) return;
+        const token = getToken();
+        if (!token) { $("token-error").textContent = ""; $("token-dialog").showModal(); return; }
+        try { await dispatch(token); } catch (e) { $("banner").dataset.sent = "1"; $("banner").textContent = e.message; try { localStorage.removeItem(tokenKey); } catch {} }
+      };
+      $("token-cancel").onclick = () => $("token-dialog").close();
+      $("token-save").onclick = async () => {
+        const value = $("token-input").value.trim();
+        if (!value) return;
+        try { localStorage.setItem(tokenKey, value); } catch {}
+        try { await dispatch(value); $("token-dialog").close(); } catch (e) { $("token-error").textContent = e.message; try { localStorage.removeItem(tokenKey); } catch {} }
       };
       $("close").onclick = () => { clearInterval(flashTimer); $("dialog").close(); };
       $("prev").onclick = () => open((state.index - 1 + state.visible.length) % state.visible.length);

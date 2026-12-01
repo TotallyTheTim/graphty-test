@@ -13,7 +13,7 @@ const option = name => {
 };
 const [capturesDir, baselinesDir, outDir] = positional;
 if (!capturesDir || !baselinesDir || !outDir) {
-  console.error("usage: build-review-page.mjs <captures> <baselines> <out> [--pr N] [--approve-url URL] [--storybook-url URL]");
+  console.error("usage: build-review-page.mjs <captures> <baselines> <out> [--pr N] [--approve-url URL] [--storybook-url URL] [--repo OWNER/NAME --run-id ID [--ref main]]");
   process.exit(2);
 }
 
@@ -56,6 +56,7 @@ const data = {
   total: results.items.length,
   approveUrl: option("approve-url"),
   storybookUrl: option("storybook-url"),
+  dispatch: option("repo") && option("run-id") ? { repo: option("repo"), runId: option("run-id"), ref: option("ref") || "main" } : null,
   items: shown,
 };
 

@@ -29,6 +29,14 @@ Plus the **Visual gate** status check, which fails until every difference is acc
    then Finish, which pushes the accepted baselines to the PR branch). The Codespace in `.devcontainer/` starts it and
    prints the address to open (`cat /tmp/visual-review-url`).
 
+5. **Approve** (`.github/workflows/approve.yml`, `scripts/approve.mjs`) is the no-Codespace route: on the Visual
+   changes page, check the images and press Submit approvals. The page asks GitHub to start the workflow (a
+   fine-grained token with Actions write, pasted once and kept in your browser), which runs Graphty's own `finish`
+   and pushes the accepted baselines to the PR branch. `node scripts/approve.mjs --run <run id> --seed --all` does
+   the same for the default branch's first baselines. The workflow only exists for dispatch once it is on `main`.
+   Pushes made with the default `GITHUB_TOKEN` do not start the Visual gate again; add a repository secret
+   `APPROVE_TOKEN` to push with a token that does.
+
 GitHub Pages and the Codespace are the only hosting; nothing runs outside GitHub.
 
 ## First-time setup
