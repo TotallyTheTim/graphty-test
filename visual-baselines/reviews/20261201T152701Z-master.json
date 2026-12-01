@@ -1,0 +1,546 @@
+{
+  "version": 3,
+  "pr": null,
+  "subject": {
+    "builtMerge": "ab88512745c5ca431b14d794fc8f4c11dc4b704d",
+    "head": null,
+    "runId": 46659264760,
+    "runAttempt": 1,
+    "environment": {
+      "chromium": "143.0.7499.4",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "gpu": false,
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "emojiFont": true,
+      "fonts": null,
+      "tool": "@graphty/visual-review@0.2.43"
+    },
+    "scale": 2
+  },
+  "items": [
+    {
+      "path": "visual-baselines/storybook/components-button--danger.dark.png",
+      "from": null,
+      "to": "452b0a97fe94afebca44bc2ff0e083b10c0ef9a373a86e5956a7a1801640dd52",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--danger.light.png",
+      "from": null,
+      "to": "bf76764ef43f1102ea49bd49dc3c1cdb053d264519206ffe9fd5041191d15112",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--danger.ocean.png",
+      "from": null,
+      "to": "434fc61ad299726539a6dc016fe24c603c00ecf6572edae35b1988bf00d38d1d",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--disabled-secondary.dark.png",
+      "from": null,
+      "to": "5a5d6122d2997a308b57a793e61417674d1e8d036e5ae14c4d7672470df752ad",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--disabled-secondary.light.png",
+      "from": null,
+      "to": "437e22effc4964759c784b98259f073e18e27d11d4efac37d82cfb36903adf4c",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--disabled-secondary.ocean.png",
+      "from": null,
+      "to": "d35c5e7ed222885b31f2fa09571398e407f16c0b4e6edcaa176ca0106542ee9a",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--disabled.dark.png",
+      "from": null,
+      "to": "5846e785fcc64ad0d77162711f42b7d6d86f60dec3b71e34a4fb106a3efe82c0",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--disabled.light.png",
+      "from": null,
+      "to": "f42ea6e094d3d7f2b4613afd37daa5c3c1513a23481c3ce7e35d12fdd0144f44",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--disabled.ocean.png",
+      "from": null,
+      "to": "ef3107a71ec8a1f461fea95281fd089979318d7d9e1f8f8332689eaa18381af3",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--ghost.dark.png",
+      "from": null,
+      "to": "d716fe8e6afeb69275d52d7730b0db280699d70130b450afcf0db42906a58f98",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--ghost.light.png",
+      "from": null,
+      "to": "2bbff6f1eae2b3ebbbccde78a1d7870ebf73aa6960876c623c720a9880e08811",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--ghost.ocean.png",
+      "from": null,
+      "to": "7c8be50b102866ca176ef10846e61346d63d3279ff962d30bf3f1028c3662b40",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--large.dark.png",
+      "from": null,
+      "to": "8bf1ddf75342db765b4339530569237d3de57a984166267d8ab3646b5691d5b7",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--large.light.png",
+      "from": null,
+      "to": "62a0c13cff8610be01ffd82d23c63f924e9ef382c54fe7d35ab54ebda8af8b6a",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--large.ocean.png",
+      "from": null,
+      "to": "d5c8cf3c4f254eb6282cda5a789db5eb496bf53565ba1fee9d0d78efa012bbec",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--loading.dark.png",
+      "from": null,
+      "to": "febf49bc6d4c9671e36f771dca11b6346e7eb38257368e7f83e10605a75d7a10",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--loading.light.png",
+      "from": null,
+      "to": "afe2b253be374e782aca833c03e82f7b6af7f912293207b58ad97f03f0fe4799",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--loading.ocean.png",
+      "from": null,
+      "to": "0aaaedfb8a7974600aa0f26bf14f7693549c997324fdabe83768a0eac5d26f24",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--long-label.dark.png",
+      "from": null,
+      "to": "f5d4390e32434caa7d902f519ef514999abdfea2741e5cb685e99e7836315f03",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--long-label.light.png",
+      "from": null,
+      "to": "f9e30eb4009bfcf926bb3332ca28c20bd50b572639870a9cb3f9336cdcaf54f2",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--long-label.ocean.png",
+      "from": null,
+      "to": "ad64312576806d0705182734a286521cbf5f74fb46b69be6796ab95d5c82eab3",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--primary.dark.png",
+      "from": null,
+      "to": "46f61dda0516f1d382493776293db505e43b93c592a2bfb4eb818de132685fe7",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--primary.light.png",
+      "from": null,
+      "to": "82bec263ebccb4b7274630fed45d383ee0d3d7d8afcae4c68e8d261aa7196644",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--primary.ocean.png",
+      "from": null,
+      "to": "588d39a6a9f7f3f67e17b296531f5834b8a839f2b54bbf5b2077bbb5c56e9b4e",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--secondary.dark.png",
+      "from": null,
+      "to": "d4f9152d72f4534b5c776c698b401450ac137b7cb17602197f8f14855418426b",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--secondary.light.png",
+      "from": null,
+      "to": "c1c95d41755931f4865d4b49f2eb2630cfaa8c386c0fcbb6a3d358b600a7784e",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--secondary.ocean.png",
+      "from": null,
+      "to": "02ff5338439209f36f94f5f0ed812931229d2ed772ee19068af3bc5f5019754c",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--small.dark.png",
+      "from": null,
+      "to": "5b9e1d12eda40ae82cc3802af5517ff7238960cd187a837205708721b8c37c57",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--small.light.png",
+      "from": null,
+      "to": "4f31d7ed9558f0c700905e8bcd52c24d7b56c5dba87fec3680a568a9cf8de988",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button--small.ocean.png",
+      "from": null,
+      "to": "5f8447a87f579c8513dc9a301936208b5a7493882f849b13f3e6ca6e2e447c41",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--closed.dark.png",
+      "from": null,
+      "to": "c8b8d564347627604234df36cece2c36fbead74c90eea416b2e2e1b9bb094c7c",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--closed.light.png",
+      "from": null,
+      "to": "a6a8c1e549cee31514f32388021f12db59bf1839b6d0a28c70eb42943e348237",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--closed.ocean.png",
+      "from": null,
+      "to": "596ddab4a43bc53024a30d1f96ac11a765731f3788047d227505bf686326a5a2",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--disabled.dark.png",
+      "from": null,
+      "to": "847117131a25efdeaef87335a23f40f6081678a9f959bca529b26df296f685ec",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--disabled.light.png",
+      "from": null,
+      "to": "9619c6e0086db2026dc7e33cd4690b8fe623878299589ebcbb787bf41056b0ed",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--disabled.ocean.png",
+      "from": null,
+      "to": "4386985b7aa34b14da7626ac46b03fa85bae7c265267dd5da4d70594185bf22a",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--open.dark.png",
+      "from": null,
+      "to": "18f38f699596dbbaed757e4dcd8c99e57d78b3d16bb0f9ae155703a49d4a2930",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--open.light.png",
+      "from": null,
+      "to": "74869ec5fd5e80c5d5f5aa25cd8c5c74da12919dd99bdc1ab708b7679aebb583",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--open.ocean.png",
+      "from": null,
+      "to": "4abae0bf071aec7b53861923cdae0512bffcfc984e8c446615a1bd0624da9d9d",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--secondary-open.dark.png",
+      "from": null,
+      "to": "45467447af522f0bb3d6674cc293bdee1e633ad647ad6bbb7f4af365686939f3",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--secondary-open.light.png",
+      "from": null,
+      "to": "932e9b1d7e77c86454d1a72e7bd9f5426d679bb7914bde761b6ce7519e028879",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--secondary-open.ocean.png",
+      "from": null,
+      "to": "072d23c412500ca77ec9da2713a1b5285ee4b0cfddbc2195520d4b745d0db697",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--secondary.dark.png",
+      "from": null,
+      "to": "ef214db4b2cf85e4b3495abe62e2e7a15b439d627d9af37269f9ef32c5fff7d4",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--secondary.light.png",
+      "from": null,
+      "to": "41b3b60ad14ba9e28402e79af2c5bb4b69397ce9d4d803dc4aa01642166c62a7",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--secondary.ocean.png",
+      "from": null,
+      "to": "83bcfdf0baf58e1aef0dba444506c5099cbc7c87bdf1259bc8abeacf4912398f",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--short-menu.dark.png",
+      "from": null,
+      "to": "26604cf1b52b9969f256beb7607ab52125e003b58b0666a8228dd799c9f131a8",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--short-menu.light.png",
+      "from": null,
+      "to": "c1423304a61e65ff553d9b46e049a1b6b0b920c5b59b69cdc39123ebfc68d360",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-button-dropdown--short-menu.ocean.png",
+      "from": null,
+      "to": "9106c0fa3dcba6f30a40b64ba2680b785d6b181c8515785d998fe229bf678d22",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--disabled.dark.png",
+      "from": null,
+      "to": "21dc09956a8945c6eb6275723415ea2eb8490e84c3fea33af29030fdcc441774",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--disabled.light.png",
+      "from": null,
+      "to": "2e00c5658d8371ca6f285a31aa0995873eda4a2245978c9a16fe1051fc3ded86",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--disabled.ocean.png",
+      "from": null,
+      "to": "66f515e664e0f466d339f8dd3ec037886ea437b7eb6ea7ce72450b0058e52866",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--empty.dark.png",
+      "from": null,
+      "to": "b57498218b4a8aed759c4c783a03ed3baf2122026e7c138aa6eb42a103307631",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--empty.light.png",
+      "from": null,
+      "to": "03d4c3a7f91e2f0cefa46d306e6c4870cdd54bb833413bbb32b9c6e0c5e28fef",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--empty.ocean.png",
+      "from": null,
+      "to": "ec22e1f78a9eca46af042c65482d331c8e715fbb459ca998218f71ac19aa1a3c",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--filled.dark.png",
+      "from": null,
+      "to": "46477b86dfc85f1d758f6beb0d52350ba0f0162a13865803c9457b49870ffcec",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--filled.light.png",
+      "from": null,
+      "to": "de5ee6fa7e986d2558d0f93e4636782a46ab5747a5491ecd064947fee57d01e1",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--filled.ocean.png",
+      "from": null,
+      "to": "7f8994c93ffec1564e91bd9bffd1417de3c5e570654a9f3d3850412c178c1be0",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--large.dark.png",
+      "from": null,
+      "to": "a40f8d95883f9825f18c8a208af052494d139c659fcd9af6fa3ca1a4344b8119",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--large.light.png",
+      "from": null,
+      "to": "5fb837a0c314f75317982ff1c45f104d783ed5b95bd81366905a4d3357f4cf9e",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--large.ocean.png",
+      "from": null,
+      "to": "cef8b12e182efaa749e04e09adecd943b3f563a816faede246568f3be956bd10",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--small.dark.png",
+      "from": null,
+      "to": "c2268356c172fc648b622e7efeb452994ede48ee51f3d2079dd354a255335eb3",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--small.light.png",
+      "from": null,
+      "to": "6ca2b358e160dc2945a50f6f1f173a76205930d44c560f5b66386d29ea645e1b",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--small.ocean.png",
+      "from": null,
+      "to": "8bc2e8c972c2f6e4abe79db2ede8df22fd843f823507f273d1fe07ef81aabe7d",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--with-error.dark.png",
+      "from": null,
+      "to": "d9b43fa69303e6d6e4317259ad4dccf7e3411edf2cc956f87c5cf327a87e5691",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--with-error.light.png",
+      "from": null,
+      "to": "b27d629d2c4da8a086d84c47b2f0e0a9737e3762fe7581fd118f303f5e7932b2",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--with-error.ocean.png",
+      "from": null,
+      "to": "32c689f6720b72f60e6a6f4557bb308b2326b6ff3bf19fabb2e4366d990300f7",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--with-hint.dark.png",
+      "from": null,
+      "to": "a6578ff4efc22c85d69ec5d51e60bfb67194b000dd60bec29b2ce5ed9d8115da",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--with-hint.light.png",
+      "from": null,
+      "to": "a1be139b65e15d0f69246388b11c029b7f40293cf0f4f71f151429f7ea5b515e",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input--with-hint.ocean.png",
+      "from": null,
+      "to": "3e01cf36242903b71ab18dfbb09eba0a25fa10850c72d5422d22c7cc95ec58ca",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--closed.dark.png",
+      "from": null,
+      "to": "d54a60573b69658fb1a659cb87f65ba543c80b86b188209e7e219f4de43b013e",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--closed.light.png",
+      "from": null,
+      "to": "2f537650b668bfe618b8aecd66772347586ba048f3d2544e2bd1245227c4f9dc",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--closed.ocean.png",
+      "from": null,
+      "to": "977c844a5a97cf15aea2a6bbd9a6db8f6d54ed5afffdb896651a390e512fee49",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--disabled.dark.png",
+      "from": null,
+      "to": "5a3203e9ef7c72ae7e7054dfd83ddb69a951764ac61128b9697590403bc7d5fe",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--disabled.light.png",
+      "from": null,
+      "to": "5a3c4d6d8513bcb5c5231e783d1deaf3874652a487090d12294a3ffa37019311",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--disabled.ocean.png",
+      "from": null,
+      "to": "52e8c5abd47041c658acc9120913d1ad074daf53b5029a7f751e7beb9004231d",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--filtered.dark.png",
+      "from": null,
+      "to": "e9daafc1f38911bf0e2d0def2313d5557693953ba149f28e9002063f04a20e54",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--filtered.light.png",
+      "from": null,
+      "to": "20ec272c0461fbbf6a4d41256f3a1a414af292a1fd22882eb870706a0ced7730",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--filtered.ocean.png",
+      "from": null,
+      "to": "ccd2521dcfc161329fba9e7022ca38f14d8474e98856a2d7e75047c33cb2e798",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--no-matches.dark.png",
+      "from": null,
+      "to": "b85cdf1e8d2eb3c60e4142426137813959784c74766179685e013268339aa458",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--no-matches.light.png",
+      "from": null,
+      "to": "724ad0b4643a645ba6fc59e0cb9a66740bfa4980baaed099dea65e7521c6e682",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--no-matches.ocean.png",
+      "from": null,
+      "to": "46c32d9277cdfe524083421cdeea5fbda03c035f01b36cc668853a79f06c4d98",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--open.dark.png",
+      "from": null,
+      "to": "d7f23095b74e8b085b71e3c50c941ccfb30e1c013774f180806e0542475cbabd",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--open.light.png",
+      "from": null,
+      "to": "1d64aeb65e2ad6d44823844e7b23a0ce00e50397a2c33f0a1394af487eb3a557",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--open.ocean.png",
+      "from": null,
+      "to": "02769a8ecff4d569313d6054be3aa89c27b000001ed1c8085aeff22d639fd711",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--selected.dark.png",
+      "from": null,
+      "to": "f6704f4ebaf01eb9b050bbfea07014c144ff20bb020901f752baaf960c1f74f4",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--selected.light.png",
+      "from": null,
+      "to": "3633b11ebcf2e0f2288bc1470aab1bcca25306cd4021c439f26fd193219c91a9",
+      "reason": null
+    },
+    {
+      "path": "visual-baselines/storybook/components-text-input-dropdown--selected.ocean.png",
+      "from": null,
+      "to": "aa1c366ac0b9534a7db0988711958c5fbf10afd203d7aded37d65d011fd92d90",
+      "reason": null
+    }
+  ],
+  "rejects": [],
+  "reviewedAt": "2026-12-01T15:27:01.275Z"
+}
