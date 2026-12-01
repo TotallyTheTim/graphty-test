@@ -2,7 +2,7 @@
 
 A small Storybook with four mock components (Button, Button dropdown, Text input, Text input dropdown) used to try
 [Graphty Visual Review](https://graphty.app/docs/visual-review/) as a replacement for Chromatic. Every story is
-captured in three themes (light, ocean, dark).
+captured in six themes (light, ocean, dark, high-contrast, midnight, dark-high-contrast).
 
 ## How it works
 
