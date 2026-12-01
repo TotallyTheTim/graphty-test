@@ -165,5 +165,8 @@ jobs:
                   pattern: visual-*
                   path: ${{ runner.temp }}/visual
 
+            - name: List the downloaded captures
+              run: ls -R "$RUNNER_TEMP/visual" | head -20
+
             - name: Check visual changes were accepted
               run: npx --yes @graphty/visual-review@0.2.43 gate --captures "$RUNNER_TEMP/visual" --pr "${{ github.event.pull_request.number }}" --base HEAD^1 --head HEAD
