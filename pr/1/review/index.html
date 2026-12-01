@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visual changes</title>
+    <style>
+      :root { --bg: #fff; --fg: #1a1d23; --muted: #5f6672; --line: #d6dae1; --card: #f6f7f9; --accent: #2f6fed; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #14161a; --fg: #e8eaee; --muted: #9aa1ad; --line: #33373f; --card: #1c1f25; --accent: #6d9bff; }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
+      header { padding: 20px 24px; border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+      header h1 { margin: 0; font-size: 18px; }
+      header .meta { color: var(--muted); }
+      header .spacer { flex: 1; }
+      a.btn, button.btn { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; text-decoration: none; cursor: pointer; }
+      a.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+      button.btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+      main { padding: 16px 24px 48px; }
+      .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+      .chip { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
+      .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      select { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; }
+      .group { margin: 24px 0 8px; font-weight: 700; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+      .card { border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 8px; cursor: pointer; text-align: left; color: inherit; font: inherit; }
+      .card .frame { display: flex; align-items: center; justify-content: center; min-height: 120px; background: #fff; border-radius: 4px; padding: 4px; }
+      .card canvas { max-width: 100%; max-height: 240px; display: block; image-rendering: pixelated; }
+      .card .name { margin-top: 6px; font-size: 12px; display: flex; justify-content: space-between; gap: 6px; }
+      .badge { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--line); }
+      .badge.changed, .badge.failed { background: #f0b429; color: #000; }
+      .badge.new { background: #3fa66b; color: #fff; }
+      .badge.unstable { background: #d6372f; color: #fff; }
+      dialog { width: min(1500px, 97vw); max-height: 95vh; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); padding: 0; }
+      dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+      .dhead { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+      .dhead .spacer { flex: 1; }
+      .group-buttons { display: flex; gap: 4px; align-items: center; }
+      .stage { padding: 16px; overflow: auto; max-height: calc(95vh - 130px); }
+      .side { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .side figure, .single figure { margin: 0; }
+      .side figcaption, .single figcaption { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+      .stage canvas { max-width: 100%; display: block; border: 1px solid var(--line); background: #fff; image-rendering: pixelated; }
+      .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-right: 8px; }
+      .tabs button { padding: 6px 14px; border: 0; background: var(--card); color: var(--fg); font: inherit; cursor: pointer; }
+      .tabs button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+      .tick { margin-left: 6px; color: #3fa66b; font-weight: 700; }
+      .btn.ok { background: #3fa66b; border-color: #3fa66b; color: #fff; font-weight: 600; }
+      .btn.warn { background: #d6372f; border-color: #d6372f; color: #fff; font-weight: 600; }
+      #confirm { width: min(460px, 94vw); padding: 20px; }
+      #confirm h2 { margin: 0 0 8px; font-size: 16px; }
+      #confirm .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+      .banner { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--muted); }
+      .empty { padding: 48px; text-align: center; color: var(--muted); }
+      .note { color: var(--muted); padding: 8px 16px 0; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 id="title">Visual changes</h1>
+      <span class="meta" id="meta"></span>
+      <span class="spacer"></span>
+      <a class="btn" id="storybook" hidden>Open Storybook</a>
+      <a class="btn primary" id="approve" hidden>Review and approve</a>
+    </header>
+    <main>
+      <p class="banner">Checking an image here only keeps your place on this page (it is saved in this browser). Accepting a baseline is still done in the Review and approve page.</p>
+      <div class="filters" id="filters"></div>
+      <div id="list"></div>
+    </main>
+    <dialog id="dialog">
+      <div class="dhead">
+        <strong id="dname"></strong>
+        <span class="badge" id="dstatus"></span>
+        <span class="spacer"></span>
+        <div class="group-buttons" id="views"></div>
+        <div class="group-buttons" id="zooms"></div>
+        <button class="btn ok" id="mark">Mark as checked</button>
+        <button class="btn" id="prev">Prev</button>
+        <button class="btn" id="next">Next</button>
+        <button class="btn" id="close">Close</button>
+      </div>
+      <div class="note" id="dnote"></div>
+      <div class="stage" id="stage"></div>
+    </dialog>
+    <dialog id="confirm">
+      <h2>Are you sure?</h2>
+      <p id="confirm-text"></p>
+      <div class="actions">
+        <button class="btn" id="confirm-cancel">Cancel</button>
+        <button class="btn warn" id="confirm-ok">Mark all as checked</button>
+      </div>
+    </dialog>
+    <script>
+      const data = {"pr":"1","commit":"79586be","capturedAt":"2026-12-01T15:03:43.903Z","counts":{"new":87,"unseeded":87},"total":174,"approveUrl":"https://codespaces.new/TotallyTheTim/graphty-test/tree/add-more-themes?quickstart=1","storybookUrl":"https://TotallyTheTim.github.io/graphty-test/pr/1/","items":[{"id":"components-button--danger","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--danger.dark-high-contrast.png","before":null},{"id":"components-button--danger","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--danger.dark.png","before":null},{"id":"components-button--danger","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--danger.high-contrast.png","before":null},{"id":"components-button--danger","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--danger.light.png","before":null},{"id":"components-button--danger","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--danger.midnight.png","before":null},{"id":"components-button--danger","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--danger.ocean.png","before":null},{"id":"components-button--disabled-secondary","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--disabled-secondary.dark-high-contrast.png","before":null},{"id":"components-button--disabled-secondary","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--disabled-secondary.dark.png","before":null},{"id":"components-button--disabled-secondary","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--disabled-secondary.high-contrast.png","before":null},{"id":"components-button--disabled-secondary","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--disabled-secondary.light.png","before":null},{"id":"components-button--disabled-secondary","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--disabled-secondary.midnight.png","before":null},{"id":"components-button--disabled-secondary","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--disabled-secondary.ocean.png","before":null},{"id":"components-button--disabled","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--disabled.dark-high-contrast.png","before":null},{"id":"components-button--disabled","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--disabled.dark.png","before":null},{"id":"components-button--disabled","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--disabled.high-contrast.png","before":null},{"id":"components-button--disabled","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--disabled.light.png","before":null},{"id":"components-button--disabled","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--disabled.midnight.png","before":null},{"id":"components-button--disabled","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--disabled.ocean.png","before":null},{"id":"components-button--ghost","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--ghost.dark-high-contrast.png","before":null},{"id":"components-button--ghost","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--ghost.dark.png","before":null},{"id":"components-button--ghost","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--ghost.high-contrast.png","before":null},{"id":"components-button--ghost","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--ghost.light.png","before":null},{"id":"components-button--ghost","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--ghost.midnight.png","before":null},{"id":"components-button--ghost","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--ghost.ocean.png","before":null},{"id":"components-button--large","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--large.dark-high-contrast.png","before":null},{"id":"components-button--large","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--large.dark.png","before":null},{"id":"components-button--large","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--large.high-contrast.png","before":null},{"id":"components-button--large","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--large.light.png","before":null},{"id":"components-button--large","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--large.midnight.png","before":null},{"id":"components-button--large","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--large.ocean.png","before":null},{"id":"components-button--loading","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--loading.dark-high-contrast.png","before":null},{"id":"components-button--loading","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--loading.dark.png","before":null},{"id":"components-button--loading","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--loading.high-contrast.png","before":null},{"id":"components-button--loading","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--loading.light.png","before":null},{"id":"components-button--loading","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--loading.midnight.png","before":null},{"id":"components-button--loading","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--loading.ocean.png","before":null},{"id":"components-button--long-label","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--long-label.dark-high-contrast.png","before":null},{"id":"components-button--long-label","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--long-label.dark.png","before":null},{"id":"components-button--long-label","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--long-label.high-contrast.png","before":null},{"id":"components-button--long-label","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--long-label.light.png","before":null},{"id":"components-button--long-label","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--long-label.midnight.png","before":null},{"id":"components-button--long-label","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--long-label.ocean.png","before":null},{"id":"components-button--primary","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--primary.dark-high-contrast.png","before":null},{"id":"components-button--primary","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--primary.dark.png","before":null},{"id":"components-button--primary","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--primary.high-contrast.png","before":null},{"id":"components-button--primary","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--primary.light.png","before":null},{"id":"components-button--primary","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--primary.midnight.png","before":null},{"id":"components-button--primary","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--primary.ocean.png","before":null},{"id":"components-button--secondary","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--secondary.dark-high-contrast.png","before":null},{"id":"components-button--secondary","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--secondary.dark.png","before":null},{"id":"components-button--secondary","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--secondary.high-contrast.png","before":null},{"id":"components-button--secondary","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--secondary.light.png","before":null},{"id":"components-button--secondary","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--secondary.midnight.png","before":null},{"id":"components-button--secondary","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--secondary.ocean.png","before":null},{"id":"components-button--small","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--small.dark-high-contrast.png","before":null},{"id":"components-button--small","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--small.dark.png","before":null},{"id":"components-button--small","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--small.high-contrast.png","before":null},{"id":"components-button--small","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--small.light.png","before":null},{"id":"components-button--small","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button--small.midnight.png","before":null},{"id":"components-button--small","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button--small.ocean.png","before":null},{"id":"components-button-dropdown--closed","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--closed.dark-high-contrast.png","before":null},{"id":"components-button-dropdown--closed","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--closed.dark.png","before":null},{"id":"components-button-dropdown--closed","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--closed.high-contrast.png","before":null},{"id":"components-button-dropdown--closed","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--closed.light.png","before":null},{"id":"components-button-dropdown--closed","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--closed.midnight.png","before":null},{"id":"components-button-dropdown--closed","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--closed.ocean.png","before":null},{"id":"components-button-dropdown--disabled","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--disabled.dark-high-contrast.png","before":null},{"id":"components-button-dropdown--disabled","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--disabled.dark.png","before":null},{"id":"components-button-dropdown--disabled","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--disabled.high-contrast.png","before":null},{"id":"components-button-dropdown--disabled","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--disabled.light.png","before":null},{"id":"components-button-dropdown--disabled","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--disabled.midnight.png","before":null},{"id":"components-button-dropdown--disabled","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--disabled.ocean.png","before":null},{"id":"components-button-dropdown--open","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--open.dark-high-contrast.png","before":null},{"id":"components-button-dropdown--open","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--open.dark.png","before":null},{"id":"components-button-dropdown--open","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--open.high-contrast.png","before":null},{"id":"components-button-dropdown--open","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--open.light.png","before":null},{"id":"components-button-dropdown--open","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--open.midnight.png","before":null},{"id":"components-button-dropdown--open","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--open.ocean.png","before":null},{"id":"components-button-dropdown--secondary-open","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--secondary-open.dark-high-contrast.png","before":null},{"id":"components-button-dropdown--secondary-open","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--secondary-open.dark.png","before":null},{"id":"components-button-dropdown--secondary-open","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--secondary-open.high-contrast.png","before":null},{"id":"components-button-dropdown--secondary-open","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--secondary-open.light.png","before":null},{"id":"components-button-dropdown--secondary-open","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--secondary-open.midnight.png","before":null},{"id":"components-button-dropdown--secondary-open","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--secondary-open.ocean.png","before":null},{"id":"components-button-dropdown--secondary","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--secondary.dark-high-contrast.png","before":null},{"id":"components-button-dropdown--secondary","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--secondary.dark.png","before":null},{"id":"components-button-dropdown--secondary","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--secondary.high-contrast.png","before":null},{"id":"components-button-dropdown--secondary","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--secondary.light.png","before":null},{"id":"components-button-dropdown--secondary","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--secondary.midnight.png","before":null},{"id":"components-button-dropdown--secondary","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--secondary.ocean.png","before":null},{"id":"components-button-dropdown--short-menu","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--short-menu.dark-high-contrast.png","before":null},{"id":"components-button-dropdown--short-menu","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--short-menu.dark.png","before":null},{"id":"components-button-dropdown--short-menu","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--short-menu.high-contrast.png","before":null},{"id":"components-button-dropdown--short-menu","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--short-menu.light.png","before":null},{"id":"components-button-dropdown--short-menu","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--short-menu.midnight.png","before":null},{"id":"components-button-dropdown--short-menu","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-button-dropdown--short-menu.ocean.png","before":null},{"id":"components-text-input--disabled","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--disabled.dark-high-contrast.png","before":null},{"id":"components-text-input--disabled","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--disabled.dark.png","before":null},{"id":"components-text-input--disabled","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--disabled.high-contrast.png","before":null},{"id":"components-text-input--disabled","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--disabled.light.png","before":null},{"id":"components-text-input--disabled","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--disabled.midnight.png","before":null},{"id":"components-text-input--disabled","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--disabled.ocean.png","before":null},{"id":"components-text-input--empty","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--empty.dark-high-contrast.png","before":null},{"id":"components-text-input--empty","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--empty.dark.png","before":null},{"id":"components-text-input--empty","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--empty.high-contrast.png","before":null},{"id":"components-text-input--empty","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--empty.light.png","before":null},{"id":"components-text-input--empty","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--empty.midnight.png","before":null},{"id":"components-text-input--empty","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--empty.ocean.png","before":null},{"id":"components-text-input--filled","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--filled.dark-high-contrast.png","before":null},{"id":"components-text-input--filled","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--filled.dark.png","before":null},{"id":"components-text-input--filled","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--filled.high-contrast.png","before":null},{"id":"components-text-input--filled","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--filled.light.png","before":null},{"id":"components-text-input--filled","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--filled.midnight.png","before":null},{"id":"components-text-input--filled","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--filled.ocean.png","before":null},{"id":"components-text-input--large","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--large.dark-high-contrast.png","before":null},{"id":"components-text-input--large","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--large.dark.png","before":null},{"id":"components-text-input--large","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--large.high-contrast.png","before":null},{"id":"components-text-input--large","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--large.light.png","before":null},{"id":"components-text-input--large","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--large.midnight.png","before":null},{"id":"components-text-input--large","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--large.ocean.png","before":null},{"id":"components-text-input--small","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--small.dark-high-contrast.png","before":null},{"id":"components-text-input--small","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--small.dark.png","before":null},{"id":"components-text-input--small","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--small.high-contrast.png","before":null},{"id":"components-text-input--small","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--small.light.png","before":null},{"id":"components-text-input--small","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--small.midnight.png","before":null},{"id":"components-text-input--small","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--small.ocean.png","before":null},{"id":"components-text-input--with-error","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--with-error.dark-high-contrast.png","before":null},{"id":"components-text-input--with-error","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--with-error.dark.png","before":null},{"id":"components-text-input--with-error","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--with-error.high-contrast.png","before":null},{"id":"components-text-input--with-error","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--with-error.light.png","before":null},{"id":"components-text-input--with-error","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--with-error.midnight.png","before":null},{"id":"components-text-input--with-error","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--with-error.ocean.png","before":null},{"id":"components-text-input--with-hint","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--with-hint.dark-high-contrast.png","before":null},{"id":"components-text-input--with-hint","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--with-hint.dark.png","before":null},{"id":"components-text-input--with-hint","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--with-hint.high-contrast.png","before":null},{"id":"components-text-input--with-hint","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--with-hint.light.png","before":null},{"id":"components-text-input--with-hint","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--with-hint.midnight.png","before":null},{"id":"components-text-input--with-hint","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input--with-hint.ocean.png","before":null},{"id":"components-text-input-dropdown--closed","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--closed.dark-high-contrast.png","before":null},{"id":"components-text-input-dropdown--closed","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--closed.dark.png","before":null},{"id":"components-text-input-dropdown--closed","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--closed.high-contrast.png","before":null},{"id":"components-text-input-dropdown--closed","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--closed.light.png","before":null},{"id":"components-text-input-dropdown--closed","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--closed.midnight.png","before":null},{"id":"components-text-input-dropdown--closed","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--closed.ocean.png","before":null},{"id":"components-text-input-dropdown--disabled","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--disabled.dark-high-contrast.png","before":null},{"id":"components-text-input-dropdown--disabled","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--disabled.dark.png","before":null},{"id":"components-text-input-dropdown--disabled","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--disabled.high-contrast.png","before":null},{"id":"components-text-input-dropdown--disabled","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--disabled.light.png","before":null},{"id":"components-text-input-dropdown--disabled","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--disabled.midnight.png","before":null},{"id":"components-text-input-dropdown--disabled","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--disabled.ocean.png","before":null},{"id":"components-text-input-dropdown--filtered","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--filtered.dark-high-contrast.png","before":null},{"id":"components-text-input-dropdown--filtered","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--filtered.dark.png","before":null},{"id":"components-text-input-dropdown--filtered","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--filtered.high-contrast.png","before":null},{"id":"components-text-input-dropdown--filtered","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--filtered.light.png","before":null},{"id":"components-text-input-dropdown--filtered","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--filtered.midnight.png","before":null},{"id":"components-text-input-dropdown--filtered","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--filtered.ocean.png","before":null},{"id":"components-text-input-dropdown--no-matches","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--no-matches.dark-high-contrast.png","before":null},{"id":"components-text-input-dropdown--no-matches","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--no-matches.dark.png","before":null},{"id":"components-text-input-dropdown--no-matches","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--no-matches.high-contrast.png","before":null},{"id":"components-text-input-dropdown--no-matches","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--no-matches.light.png","before":null},{"id":"components-text-input-dropdown--no-matches","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--no-matches.midnight.png","before":null},{"id":"components-text-input-dropdown--no-matches","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--no-matches.ocean.png","before":null},{"id":"components-text-input-dropdown--open","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--open.dark-high-contrast.png","before":null},{"id":"components-text-input-dropdown--open","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--open.dark.png","before":null},{"id":"components-text-input-dropdown--open","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--open.high-contrast.png","before":null},{"id":"components-text-input-dropdown--open","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--open.light.png","before":null},{"id":"components-text-input-dropdown--open","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--open.midnight.png","before":null},{"id":"components-text-input-dropdown--open","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--open.ocean.png","before":null},{"id":"components-text-input-dropdown--selected","mode":"dark-high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--selected.dark-high-contrast.png","before":null},{"id":"components-text-input-dropdown--selected","mode":"dark","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--selected.dark.png","before":null},{"id":"components-text-input-dropdown--selected","mode":"high-contrast","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--selected.high-contrast.png","before":null},{"id":"components-text-input-dropdown--selected","mode":"light","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--selected.light.png","before":null},{"id":"components-text-input-dropdown--selected","mode":"midnight","status":"new","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--selected.midnight.png","before":null},{"id":"components-text-input-dropdown--selected","mode":"ocean","status":"unseeded","changedPixels":null,"size":[2400,1800],"after":"after/components-text-input-dropdown--selected.ocean.png","before":null}]};
+      const $ = id => document.getElementById(id);
+      const state = { tab: "todo", status: "all", mode: "all", view: "side", zoom: "fit", index: -1, visible: [] };
+      const key = item => item.id + "|" + item.mode;
+      const storageKey = "visual-review:" + data.pr + ":" + data.commit;
+      const stored = (() => { try { return JSON.parse(localStorage.getItem(storageKey) ?? "{}"); } catch { return {}; } })();
+      const checked = new Set(stored.checked ?? []);
+      const viewed = new Set(stored.viewed ?? []);
+      const save = () => { try { localStorage.setItem(storageKey, JSON.stringify({ checked: [...checked], viewed: [...viewed] })); } catch {} };
+
+      $("title").textContent = "Visual changes" + (data.pr ? ` in pull request #${data.pr}` : "");
+      $("meta").textContent = `${data.total} images captured at ${data.commit}`;
+      if (data.storybookUrl) { $("storybook").href = data.storybookUrl; $("storybook").hidden = false; }
+      if (data.approveUrl) { $("approve").href = data.approveUrl; $("approve").hidden = false; }
+
+      const statuses = ["all", ...new Set(data.items.map(i => i.status))];
+      const modes = ["all", ...new Set(data.items.map(i => i.mode))];
+
+      // Screenshots are the whole viewport; the component is a small part of it. Everything below shows only the
+      // area that differs from the page background (the pixel at the top left), plus a margin.
+      const images = new Map();
+      function load(src) {
+        if (!src) return Promise.resolve(null);
+        if (!images.has(src)) {
+          images.set(src, new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = src;
+          }));
+        }
+        return images.get(src);
+      }
+
+      function contentBox(img) {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        const { data: px, width, height } = ctx.getImageData(0, 0, c.width, c.height);
+        const br = px[0], bg = px[1], bb = px[2];
+        let x0 = width, y0 = height, x1 = -1, y1 = -1;
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const i = (y * width + x) * 4;
+            if (Math.abs(px[i] - br) + Math.abs(px[i + 1] - bg) + Math.abs(px[i + 2] - bb) > 12) {
+              if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+            }
+          }
+        }
+        if (x1 < 0) return { x: 0, y: 0, w: width, h: height };
+        return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+      }
+
+      function pad(box, img, margin = 48) {
+        const x = Math.max(0, box.x - margin), y = Math.max(0, box.y - margin);
+        const w = Math.min(img.naturalWidth, box.x + box.w + margin) - x;
+        const h = Math.min(img.naturalHeight, box.y + box.h + margin) - y;
+        return { x, y, w: Math.max(w, 160), h: Math.max(h, 100) };
+      }
+
+      function union(a, b) {
+        if (!a) return b;
+        if (!b) return a;
+        const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+        return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+      }
+
+      // One box per item, covering the content of both images, so before and after crop alike.
+      async function boxFor(item) {
+        if (!item.box) {
+          item.box = (async () => {
+            const [before, after] = await Promise.all([load(item.before), load(item.after)]);
+            let box;
+            for (const img of [before, after]) if (img) box = union(box, contentBox(img));
+            const ref = after ?? before;
+            return ref ? pad(box, ref) : null;
+          })();
+        }
+        return item.box;
+      }
+
+      function draw(canvas, img, box, width) {
+        const scale = width / box.w;
+        canvas.width = Math.round(box.w * scale);
+        canvas.height = Math.round(box.h * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = scale < 1;
+        ctx.drawImage(img, box.x, box.y, box.w, box.h, 0, 0, canvas.width, canvas.height);
+        return ctx;
+      }
+
+      // The pull request faded, with every pixel that differs from the baseline painted green (like Chromatic).
+      function drawHighlight(canvas, before, after, box, width) {
+        const native = (img) => {
+          const c = document.createElement("canvas");
+          c.width = box.w;
+          c.height = box.h;
+          const ctx = c.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(img, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+          return { c, px: ctx.getImageData(0, 0, box.w, box.h).data };
+        };
+        const a = native(before), b = native(after);
+        const mask = document.createElement("canvas");
+        mask.width = box.w;
+        mask.height = box.h;
+        const mctx = mask.getContext("2d");
+        const out = mctx.createImageData(box.w, box.h);
+        for (let i = 0; i < out.data.length; i += 4) {
+          const d = Math.abs(a.px[i] - b.px[i]) + Math.abs(a.px[i + 1] - b.px[i + 1]) + Math.abs(a.px[i + 2] - b.px[i + 2]) + Math.abs(a.px[i + 3] - b.px[i + 3]);
+          if (d > 24) { out.data[i] = 0; out.data[i + 1] = 200; out.data[i + 2] = 83; out.data[i + 3] = 235; }
+        }
+        mctx.putImageData(out, 0, 0);
+        const scale = width / box.w;
+        canvas.width = Math.round(box.w * scale);
+        canvas.height = Math.round(box.h * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = scale < 1;
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 0.3;
+        ctx.drawImage(b.c, 0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 1;
+        ctx.drawImage(mask, 0, 0, canvas.width, canvas.height);
+      }
+
+      function targetWidth(box, available) {
+        // Screenshots are at 2x: 1 CSS pixel is 2 image pixels. "1x" shows the crop at its natural CSS size.
+        if (state.zoom === "fit") return Math.min(available, box.w * 4);
+        return box.w * (state.zoom === "2x" ? 2 : 1);
+      }
+
+      function renderFilters() {
+        const box = $("filters");
+        box.replaceChildren();
+        const tabs = document.createElement("div");
+        tabs.className = "tabs";
+        const todoCount = data.items.filter(i => !checked.has(key(i))).length;
+        for (const [id, label, n] of [["todo", "To be checked", todoCount], ["done", "Checked", data.items.length - todoCount]]) {
+          const b = document.createElement("button");
+          b.setAttribute("aria-pressed", String(state.tab === id));
+          b.textContent = `${label} (${n})`;
+          b.onclick = () => { state.tab = id; render(); };
+          tabs.append(b);
+        }
+        box.append(tabs);
+        for (const s of statuses) {
+          const n = s === "all" ? data.items.length : data.items.filter(i => i.status === s).length;
+          const b = document.createElement("button");
+          b.className = "chip";
+          b.setAttribute("aria-pressed", String(state.status === s));
+          b.textContent = `${s} (${n})`;
+          b.onclick = () => { state.status = s; render(); };
+          box.append(b);
+        }
+        const sel = document.createElement("select");
+        for (const m of modes) sel.append(new Option(m === "all" ? "All themes" : m, m, false, m === state.mode));
+        sel.onchange = () => { state.mode = sel.value; render(); };
+        box.append(sel);
+        const spacer = document.createElement("span");
+        spacer.style.flex = "1";
+        box.append(spacer);
+        if (state.tab === "todo" && state.visible.length > 0) {
+          const all = document.createElement("button");
+          all.className = "btn";
+          all.textContent = `Mark all as checked (${state.visible.length})`;
+          all.onclick = askMarkAll;
+          box.append(all);
+        }
+      }
+
+      const lazy = new IntersectionObserver(entries => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          lazy.unobserve(e.target);
+          e.target.paint();
+        }
+      }, { rootMargin: "300px" });
+
+      function render() {
+        state.visible = data.items.filter(i => (state.tab === "done") === checked.has(key(i)) && (state.status === "all" || i.status === state.status) && (state.mode === "all" || i.mode === state.mode));
+        renderFilters();
+        const list = $("list");
+        list.replaceChildren();
+        if (state.visible.length === 0) {
+          const e = document.createElement("div");
+          e.className = "empty";
+          e.textContent = data.items.length === 0 ? "No visual changes in this pull request." : state.tab === "todo" && checked.size === data.items.length ? "Everything is checked." : "Nothing matches these filters.";
+          list.append(e);
+          return;
+        }
+        const byStory = Map.groupBy(state.visible, i => i.id);
+        for (const [id, items] of byStory) {
+          const h = document.createElement("div");
+          h.className = "group";
+          h.textContent = id;
+          const grid = document.createElement("div");
+          grid.className = "grid";
+          for (const item of items) {
+            const card = document.createElement("button");
+            card.className = "card";
+            const frame = document.createElement("div");
+            frame.className = "frame";
+            const canvas = document.createElement("canvas");
+            frame.append(canvas);
+            const name = document.createElement("div");
+            name.className = "name";
+            const m = document.createElement("span");
+            m.textContent = item.mode;
+            const b = document.createElement("span");
+            b.className = "badge " + item.status;
+            b.textContent = item.status;
+            name.append(m, b);
+            card.append(frame, name);
+            card.paint = async () => {
+              const [img, box] = await Promise.all([load(item.after ?? item.before), boxFor(item)]);
+              if (img && box) draw(canvas, img, box, Math.min(box.w, 640));
+            };
+            lazy.observe(card);
+            card.onclick = () => open(state.visible.indexOf(item));
+            grid.append(card);
+          }
+          list.append(h, grid);
+        }
+      }
+
+      function figure(label) {
+        const f = document.createElement("figure");
+        const c = document.createElement("figcaption");
+        c.textContent = label;
+        const canvas = document.createElement("canvas");
+        f.append(c, canvas);
+        return { f, canvas };
+      }
+
+      let flashTimer;
+      async function drawStage() {
+        clearInterval(flashTimer);
+        const index = state.index;
+        const item = state.visible[index];
+        const [before, after, box] = await Promise.all([load(item.before), load(item.after), boxFor(item)]);
+        if (index !== state.index || !box) return;
+        const stage = $("stage");
+        stage.replaceChildren();
+        const wrap = document.createElement("div");
+        const hasBoth = before && after;
+        const view = hasBoth ? state.view : "side";
+        const available = Math.max(300, stage.clientWidth - 8);
+        if (view === "side") {
+          wrap.className = "side";
+          const w = targetWidth(box, hasBoth ? (available - 16) / 2 : available);
+          const left = figure("Baseline");
+          const right = figure("This pull request");
+          if (before) draw(left.canvas, before, box, w);
+          else { left.canvas.replaceWith(Object.assign(document.createElement("div"), { className: "empty", textContent: "No baseline image" })); }
+          if (after) draw(right.canvas, after, box, w);
+          wrap.append(left.f, right.f);
+        } else if (view === "highlight") {
+          wrap.className = "single";
+          const f = figure("Highlight: changed pixels in green over the pull request, faded");
+          drawHighlight(f.canvas, before, after, box, targetWidth(box, available));
+          wrap.append(f.f);
+        } else if (view === "overlay") {
+          wrap.className = "single";
+          const f = figure("Difference: identical pixels are black");
+          const w = targetWidth(box, available);
+          const ctx = draw(f.canvas, before, box, w);
+          ctx.globalCompositeOperation = "difference";
+          ctx.imageSmoothingEnabled = w / box.w < 1;
+          ctx.drawImage(after, box.x, box.y, box.w, box.h, 0, 0, f.canvas.width, f.canvas.height);
+          wrap.append(f.f);
+        } else {
+          wrap.className = "single";
+          const f = figure("Flashing: baseline and this pull request");
+          const w = targetWidth(box, available);
+          let showAfter = false;
+          draw(f.canvas, before, box, w);
+          flashTimer = setInterval(() => { showAfter = !showAfter; draw(f.canvas, showAfter ? after : before, box, w); }, 600);
+          wrap.append(f.f);
+        }
+        stage.append(wrap);
+      }
+
+      function drawButtons() {
+        const item = state.visible[state.index];
+        const views = $("views");
+        views.replaceChildren();
+        if (item.before && item.after) {
+          for (const [key, label] of [["side", "Side by side"], ["highlight", "Highlight"], ["overlay", "Difference"], ["flash", "Flash"]]) {
+            const b = document.createElement("button");
+            b.className = "btn";
+            b.setAttribute("aria-pressed", String(state.view === key));
+            b.textContent = label;
+            b.onclick = () => { state.view = key; drawButtons(); drawStage(); };
+            views.append(b);
+          }
+        }
+        const zooms = $("zooms");
+        zooms.replaceChildren();
+        for (const [key, label] of [["fit", "Fit"], ["1x", "1x"], ["2x", "2x"]]) {
+          const b = document.createElement("button");
+          b.className = "btn";
+          b.setAttribute("aria-pressed", String(state.zoom === key));
+          b.textContent = label;
+          b.onclick = () => { state.zoom = key; drawButtons(); drawStage(); };
+          zooms.append(b);
+        }
+      }
+
+      function open(index) {
+        state.index = index;
+        const item = state.visible[index];
+        $("dname").textContent = `${item.id} (${item.mode})`;
+        $("dstatus").textContent = item.status;
+        $("dstatus").className = "badge " + item.status;
+        $("dnote").textContent = item.changedPixels == null ? "" : `${item.changedPixels} pixels changed`;
+        viewed.add(key(item));
+        save();
+        $("mark").textContent = checked.has(key(item)) ? "Move back to be checked" : "Mark as checked";
+        $("mark").className = checked.has(key(item)) ? "btn" : "btn ok";
+        if (!$("dialog").open) $("dialog").showModal();
+        drawButtons();
+        drawStage();
+      }
+
+      function askMarkAll() {
+        const unopened = state.visible.filter(i => !viewed.has(key(i))).length;
+        $("confirm-text").textContent = unopened > 0
+          ? `There are ${unopened} ${unopened === 1 ? "story" : "stories"} you haven't opened yet. ${state.visible.length} will be marked as checked.`
+          : `All ${state.visible.length} stories were opened. They will be marked as checked.`;
+        $("confirm").showModal();
+      }
+      $("confirm-cancel").onclick = () => $("confirm").close();
+      $("confirm-ok").onclick = () => {
+        for (const i of state.visible) checked.add(key(i));
+        save();
+        $("confirm").close();
+        render();
+      };
+      $("mark").onclick = () => {
+        const item = state.visible[state.index];
+        if (!item) return;
+        if (checked.has(key(item))) checked.delete(key(item)); else checked.add(key(item));
+        save();
+        const at = state.index;
+        render();
+        if (state.visible.length === 0) { $("dialog").close(); return; }
+        open(Math.min(at, state.visible.length - 1));
+      };
+      $("close").onclick = () => { clearInterval(flashTimer); $("dialog").close(); };
+      $("prev").onclick = () => open((state.index - 1 + state.visible.length) % state.visible.length);
+      $("next").onclick = () => open((state.index + 1) % state.visible.length);
+      $("dialog").addEventListener("close", () => clearInterval(flashTimer));
+      document.addEventListener("keydown", e => {
+        if (!$("dialog").open) return;
+        if (e.key === "ArrowLeft") $("prev").click();
+        if (e.key === "ArrowRight") $("next").click();
+      });
+      render();
+    </script>
+  </body>
+</html>
