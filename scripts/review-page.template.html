@@ -14,7 +14,9 @@
         --muted: #6b6b6b;
         --line: #cfcfcf;
         --line-strong: #1c1c1c;
-        --accent: #5a80a8;
+        --accent: #4d7298;
+        --link: #3b6190;
+        color-scheme: light;
         --accent-ink: #ffffff;
         --sel: #dce2ea;
         --stage: #ebebeb;
@@ -33,6 +35,8 @@
         --line: #34383d;
         --line-strong: #ececec;
         --accent: #6f96bf;
+        --link: #9dbbdd;
+        color-scheme: dark;
         --accent-ink: #0d1116;
         --sel: #263140;
         --stage: #202327;
@@ -40,13 +44,17 @@
         --changed: #e0a04a;
         --unseeded: #b08be0;
       }
-      * { box-sizing: border-box; }
+      * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+      [hidden] { display: none !important; }
+      ::selection { background: var(--accent); color: var(--accent-ink); }
+      :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+      .app, .app * { font-variant-numeric: tabular-nums; }
       html, body { height: 100%; }
       body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.35 var(--text); }
       button, select { font: inherit; color: inherit; }
       button { cursor: pointer; }
 
-      .app { display: grid; grid-template-rows: auto auto 1fr; height: 100vh; min-height: 0; }
+      .app { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 0; }
 
       /* header */
       header { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
@@ -79,7 +87,7 @@
 
       .notice { display: none; padding: 8px 18px; border-bottom: 1px solid var(--line); background: var(--sel); }
       .notice.show { display: block; }
-      .notice a { color: var(--accent); }
+      .notice a { color: var(--link); }
 
       /* three panes */
       .panes { display: grid; grid-template-columns: 190px 360px minmax(0, 1fr); min-height: 0; }
@@ -102,13 +110,13 @@
       .listhead { padding: 16px 16px 0; position: sticky; top: 0; background: var(--bg); z-index: 2; }
       .tabs { display: flex; gap: 16px; border-bottom: 1px solid var(--line); }
       .tabs button { white-space: nowrap; border: 0; background: transparent; padding: 4px 0 8px; font-family: var(--display); font-weight: 600; font-size: 15.5px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
-      .tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+      .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
       .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 0 6px; }
       .chip { border: 1px solid var(--line); background: transparent; padding: 3px 8px; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; font-size: 14px; }
       .chip[aria-pressed="true"] { border-color: var(--line-strong); box-shadow: inset 0 0 0 1px var(--line-strong); }
       .sq { display: inline-block; width: 8px; height: 8px; background: var(--muted); }
       .sq.new { background: var(--new); } .sq.changed { background: var(--changed); } .sq.unseeded { background: var(--unseeded); }
-      .linkbtn { font-size: 13.5px; border: 0; background: transparent; color: var(--accent); text-decoration: underline; padding: 4px 0 12px; margin-left: auto; display: block; }
+      .linkbtn { font-size: 13.5px; border: 0; background: transparent; color: var(--link); text-decoration: underline; padding: 4px 0 12px; margin-left: auto; display: block; }
       .linkbtn[hidden] { display: none; }
       .cols span { white-space: nowrap; }
       .cols { display: grid; gap: 14px; padding: 10px 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
@@ -130,13 +138,24 @@
       .tiles-labelled .tile .cap, .strip-mobile .tile .cap { display: block; }
       .marker { position: absolute; top: 6px; right: 6px; width: 15px; height: 15px; border: 1.5px solid var(--ink); background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; font-weight: 700; color: var(--ink); }
       .marker.checked, .marker.submitted { background: var(--ink); color: var(--bg); }
-      .empty { padding: 40px 20px; color: var(--muted); text-align: center; }
+      .empty { padding: 40px 20px; color: var(--muted); text-align: center; text-wrap: pretty; }
+      .node:hover:not([aria-current="true"]), .story:hover:not([aria-current="true"]) { background: color-mix(in srgb, var(--sel) 45%, transparent); }
+      .tabs button:hover:not([aria-selected="true"]) { color: var(--ink); }
+      .chip:hover:not([aria-pressed="true"]) { border-color: var(--muted); }
+      .seg button:hover:not([aria-pressed="true"]):not(:disabled) { background: var(--sel); }
+      .tile:not(.dim):hover .thumb { outline: 1px solid var(--muted); outline-offset: 1px; }
+      .tile:focus-visible .thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
+      .tile canvas { opacity: 0; transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+      .tile canvas.ready { opacity: 1; }
+      @media (prefers-reduced-motion: reduce) { .tile canvas { transition: none; } }
+      .story .top span:first-child { min-width: 0; overflow-wrap: anywhere; padding-right: 8px; }
+      .btn.primary:disabled { cursor: not-allowed; }
 
       /* detail pane */
       .detail { display: flex; flex-direction: column; padding: 20px 26px 18px; min-width: 0; }
       .dhead { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-      .dhead h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.15; }
-      .back { display: none; border: 0; background: transparent; color: var(--accent); font-size: 26px; padding: 0 8px 0 0; }
+      .dhead h1 { text-wrap: balance; margin: 0; font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.15; }
+      .back { display: none; border: 0; background: transparent; color: var(--link); font-size: 26px; padding: 0 8px 0 0; }
       .badge { display: inline-flex; align-items: center; gap: 8px; border: 1px solid currentColor; padding: 2px 10px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
       .badge.new { color: var(--new); } .badge.changed { color: var(--changed); } .badge.unseeded { color: var(--unseeded); }
       .badge .sq { background: currentColor; }
@@ -178,6 +197,14 @@
       dialog input { width: 100%; padding: 10px; border: 1px solid var(--line-strong); background: transparent; border-radius: 0; color: var(--ink); }
       .err { color: #c0332b; min-height: 1.3em; }
 
+      /* narrow desktop: legend moves to the footer, shortcut hints go */
+      @media (max-width: 1250px) {
+        .toolbar .legend.tb { display: none; }
+        .legend.ft { display: flex; gap: 14px; align-items: center; flex: 1; }
+        .legend.ft span { display: inline-flex; align-items: center; gap: 8px; }
+        .legend.ft i { width: 14px; height: 14px; display: inline-block; }
+        .keys { display: none; }
+      }
       /* tablet */
       @media (max-width: 1000px) {
         .panes { grid-template-columns: 330px minmax(0, 1fr); }
@@ -207,7 +234,7 @@
         .logo, .heading .long, .heading .short, .heading .meta { display: none; }
         .heading .mtitle { display: block; font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.1; }
         .heading .msub { display: block; color: var(--muted); font-size: 14px; }
-        #more-btn { border: 0; color: var(--accent); font-size: 22px; min-height: 32px; padding: 0 4px; }
+        #more-btn { border: 0; color: var(--link); font-size: 22px; min-height: 32px; padding: 0 4px; }
         .back { display: block; align-self: center; }
         .dhead { flex-wrap: nowrap; align-items: center; gap: 8px; }
         .titles { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: start; }
@@ -242,6 +269,7 @@
   </head>
   <body>
     <div class="app" id="app" data-screen="list">
+      <div class="top">
       <header>
         <span class="logo">Graphty</span>
         <div class="heading">
@@ -259,13 +287,14 @@
           <button class="btn primary reg submit" id="submit" hidden>Submit approvals</button>
         </div>
       </header>
-      <div class="notice" id="notice"></div>
+      <div class="notice" id="notice" role="status" aria-live="polite"></div>
+      </div>
       <main class="panes">
         <nav class="pane sidebar"><div class="tree" id="tree"></div></nav>
         <section class="pane listpane" id="listpane">
           <div class="listhead">
             <select id="compselect" aria-label="Component"></select>
-            <div class="tabs" id="tabs"></div>
+            <div class="tabs" id="tabs" role="tablist" aria-label="Review state"></div>
             <div class="chips" id="chips"></div>
             <button class="linkbtn" id="markall"></button>
           </div>
@@ -280,7 +309,7 @@
     <dialog id="confirm">
       <h2>Are you sure?</h2>
       <p id="confirm-text"></p>
-      <div class="row"><button class="btn" id="confirm-cancel">Cancel</button><button class="btn primary" id="confirm-ok">Mark all as checked</button></div>
+      <div class="row"><button class="btn" id="confirm-cancel" autofocus>Cancel</button><button class="btn primary" id="confirm-ok">Mark all as checked</button></div>
     </dialog>
     <dialog id="token-dialog">
       <h2>GitHub token</h2>
@@ -343,6 +372,7 @@
 
       // ---------- header ----------
       const when = data.capturedAt ? new Date(data.capturedAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+      document.title = `Visual changes \u00b7 PR #${data.pr}`;
       $("title-long").textContent = "Visual changes in pull request #" + data.pr;
       $("title-short").textContent = "Pull request #" + data.pr;
       $("mtitle").textContent = "Pull request #" + data.pr;
@@ -351,8 +381,8 @@
         el("span", "long", ` · ${data.total} images captured${when ? " at " + when : ""}${data.dispatch ? " · Checked images are approved when you submit." : ""}`),
         el("span", "short", ` · ${data.total} images`),
       );
-      if (data.storybookUrl) { $("storybook").href = data.storybookUrl; $("storybook").hidden = false; }
-      if (data.approveUrl) { $("approve").href = data.approveUrl; $("approve").hidden = false; }
+      if (data.storybookUrl) { $("storybook").href = data.storybookUrl; $("storybook").target = "_blank"; $("storybook").rel = "noopener"; $("storybook").hidden = false; }
+      if (data.approveUrl) { $("approve").href = data.approveUrl; $("approve").target = "_blank"; $("approve").rel = "noopener"; $("approve").hidden = false; }
       const menu = $("more-menu");
       for (const [id, label] of [["storybook", "Open Storybook"], ["approve", "Review and approve"]]) {
         if ($(id).href) { const a = el("a", "", label); a.href = $(id).href; menu.append(a); }
@@ -476,7 +506,7 @@
         for (const i of actionable) counts[group(i)]++;
         const tabs = $("tabs"); tabs.replaceChildren();
         for (const [id, label] of [["todo", "To be checked"], ["done", "Checked"], ["rejected", "Rejected"]]) {
-          const b = el("button", "", `${label} (${counts[id]})`); b.setAttribute("aria-pressed", String(state.tab === id));
+          const b = el("button", "", `${label} (${counts[id]})`); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(state.tab === id));
           b.onclick = () => { state.tab = id; ensureSelection(); render(); }; tabs.append(b);
         }
         const chips = $("chips"); chips.replaceChildren();
@@ -496,15 +526,18 @@
       function tileOf(item, theme, forceLabel) {
         const live = item && item.status !== "unchanged";
         const t = el("button", "tile" + (live ? "" : " dim")); t.type = "button";
-        const thumb = el("div", "thumb"); const canvas = el("canvas"); thumb.append(canvas); t.append(thumb);
+        const thumb = el("div", "thumb"); const canvas = el("canvas"); canvas.setAttribute("aria-hidden", "true"); thumb.append(canvas); t.append(thumb);
         if (live) {
           t.append(el("div", "bar " + item.status));
           const st = itemState(item);
-          t.append(el("span", "marker " + st, st === "checked" ? "✓" : st === "rejected" ? "×" : st === "submitted" ? "↑" : ""));
+          const mark = el("span", "marker " + st, st === "checked" ? "✓" : st === "rejected" ? "×" : st === "submitted" ? "↑" : "");
+          const stateLabel = { todo: "To be checked", checked: "Checked", rejected: "Rejected", submitted: "Submitted" }[st];
+          mark.title = stateLabel; t.append(mark);
+          t.setAttribute("aria-label", `${niceId(item.id)}, ${themeLabel(theme)}, ${item.status}, ${stateLabel.toLowerCase()}`);
           if (key(item) === state.sel) t.setAttribute("aria-current", "true");
-          (async () => { const [img, box] = await Promise.all([load(item.after ?? item.before), boxFor(item)]); if (img && box) draw(canvas, img, box, Math.min(box.w, 360)); })();
+          (async () => { const [img, box] = await Promise.all([load(item.after ?? item.before), boxFor(item)]); if (img && box) { draw(canvas, img, box, Math.min(box.w, 360)); requestAnimationFrame(() => canvas.classList.add("ready")); } })();
           t.onclick = () => select(key(item), true);
-        } else t.append(el("div", "bar"));
+        } else { t.append(el("div", "bar")); t.title = "No change in this theme"; t.setAttribute("aria-label", `${niceId(item?.id ?? "")}, ${themeLabel(theme)}: no change`); t.setAttribute("aria-disabled", "true"); t.tabIndex = -1; }
         if (labelled || forceLabel) t.append(el("div", "cap", themeLabel(theme)));
         return t;
       }
@@ -515,7 +548,7 @@
         if (!labelled) for (const t of themes) cols.append(el("span", "", themeLabel(t)));
         const list = $("stories"); list.replaceChildren();
         const vis = visibleStories();
-        if (!vis.length) { list.append(el("div", "empty", actionable.length === 0 ? "No visual changes in this pull request." : state.tab === "todo" ? "Nothing left to check here." : "Nothing here.")); return; }
+        if (!vis.length) { list.append(el("div", "empty", actionable.length === 0 ? "No visual changes in this pull request." : state.tab === "todo" ? "Nothing left to check here." : state.tab === "done" ? "Nothing checked yet. Images you check appear here." : "No rejected images.")); return; }
         for (const s of vis) {
           const items = storyItems(s); const row = el("div", "story" + (labelled ? " tiles-labelled" : ""));
           if (items.some(i => key(i) === state.sel)) row.setAttribute("aria-current", "true");
@@ -571,7 +604,7 @@
         clearInterval(flash);
         const d = $("detail"); d.replaceChildren();
         const item = byKey.get(state.sel);
-        if (!item) { d.append(el("div", "empty", "Select an image to see what changed.")); return; }
+        if (!item) { d.append(el("div", "empty", visibleStories().length ? "Select an image to see what changed." : "Nothing to show for the current tab and filters.")); return; }
         const story = stories.get(item.id);
         const head = el("div", "dhead"); const back = el("button", "back", "‹"); back.setAttribute("aria-label", "Back to the list"); back.onclick = () => { state.screen = "list"; render(); };
         const titles = el("div", "titles"); titles.append(el("h1", "", `${niceId(item.id)} \u00b7 ${item.mode}`));
@@ -615,12 +648,13 @@
       }
       async function paintStage(stage, item, view) {
         const [before, after, box] = await Promise.all([load(item.before), load(item.after), boxFor(item)]);
-        if (key(item) !== state.sel || !box) return;
+        if (key(item) !== state.sel) return;
         stage.replaceChildren();
+        if (!box) { stage.append(Object.assign(el("div", "none", "The screenshot could not be loaded. Reload the page; if it persists, the capture is missing from this build."), { role: "alert" })); return; }
         const availW = Math.max(200, stage.clientWidth - 34), availH = Math.max(160, stage.clientHeight - 60);
         const width = per => state.zoom === "fit" ? Math.min(per, availH * box.w / box.h, box.w * 4) : box.w * (state.zoom === "2x" ? 2 : 1);
         const panel = el("div", "panel");
-        const fig = label => { const f = el("figure"); const c = el("canvas"); f.append(c, el("figcaption", "", label)); return { f, c }; };
+        const fig = label => { const f = el("figure"); const c = el("canvas"); c.setAttribute("role", "img"); c.setAttribute("aria-label", `${niceId(item.id)} in ${item.mode}: ${label}`); f.append(c, el("figcaption", "", label)); return { f, c }; };
         if (view === "side") {
           const per = (availW - (before && after ? 16 : 0)) / (before && after ? 2 : 1);
           if (before) { const l = fig("Baseline"); draw(l.c, before, box, width(per)); panel.append(l.f); }
@@ -642,12 +676,12 @@
       const pending = () => actionable.filter(i => itemState(i) === "checked" && submittable(i));
       function updateSubmit() {
         const n = pending().length; const label = n > 0 ? `Submit approvals (${n})` : "Submit approvals";
-        for (const id of ["submit", "m-submit"]) { $(id).textContent = label; $(id).disabled = n === 0; $(id).hidden = !data.dispatch; }
+        for (const id of ["submit", "m-submit"]) { $(id).textContent = label; $(id).disabled = n === 0; $(id).hidden = !data.dispatch; $(id).title = n === 0 ? "Check at least one new or changed image first" : ""; }
       }
       function askMarkAll() {
         const todo = visibleItems().filter(i => itemState(i) === "todo"); if (!todo.length) return;
         const unopened = todo.filter(i => !viewed.has(key(i))).length;
-        $("confirm-text").textContent = unopened > 0 ? `There are ${unopened} ${unopened === 1 ? "story" : "stories"} you haven't opened yet. ${todo.length} will be marked as checked.` : `All ${todo.length} images were opened. They will be marked as checked.`;
+        $("confirm-text").textContent = unopened > 0 ? `${unopened} of ${todo.length} images have not been opened. All ${todo.length} will be marked as checked.` : `All ${todo.length} images were opened. They will be marked as checked.`;
         $("confirm").showModal();
       }
       $("markall").onclick = askMarkAll; $("m-markall").onclick = askMarkAll;
@@ -662,7 +696,7 @@
         });
         if (response.status !== 204) throw new Error(response.status === 401 || response.status === 403 ? "GitHub refused the token (it needs Actions write on this repository)." : `GitHub answered ${response.status}.`);
         for (const i of items) submitted.add(key(i)); save();
-        notice(`Submitted ${items.length} approvals. <a href="https://github.com/${data.dispatch.repo}/actions/workflows/approve.yml">Follow the Approve workflow</a>; the pull request branch gets the new baselines when it finishes.`);
+        notice(`Submitted ${items.length} ${items.length === 1 ? "approval" : "approvals"}. <a href="https://github.com/${data.dispatch.repo}/actions/workflows/approve.yml">Follow the Approve workflow</a>; the pull request branch gets the new baselines when it finishes.`);
         render();
       }
       async function submit() {
@@ -690,7 +724,8 @@
         else return;
         e.preventDefault();
       });
-      window.addEventListener("resize", () => renderDetail());
+      let resizing = 0;
+      window.addEventListener("resize", () => { cancelAnimationFrame(resizing); resizing = requestAnimationFrame(render); });
 
       function render() {
         $("app").dataset.screen = state.screen;
