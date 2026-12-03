@@ -391,10 +391,13 @@
       function notice(html) { const n = $("notice"); n.innerHTML = html; n.classList.toggle("show", Boolean(html)); }
 
       // ---------- images ----------
+      // Decoded images and crop boxes are kept so a re-render can paint a thumbnail synchronously: no blank, no fade.
       const images = new Map();
+      const loaded = new Map();
+      const boxValue = new Map();
       function load(src) {
         if (!src) return Promise.resolve(null);
-        if (!images.has(src)) images.set(src, new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }));
+        if (!images.has(src)) images.set(src, new Promise(r => { const i = new Image(); i.onload = () => { loaded.set(src, i); r(i); }; i.onerror = () => r(null); i.src = src; }));
         return images.get(src);
       }
       const bgCache = new WeakMap();
@@ -430,7 +433,9 @@
         if (!boxes.has(k)) boxes.set(k, (async () => {
           const [b, a] = await Promise.all([load(item.before), load(item.after)]);
           let box; for (const img of [b, a]) if (img) box = union(box, contentBox(img));
-          const ref = a ?? b; return ref ? pad(box, ref) : null;
+          const ref = a ?? b; const padded = ref ? pad(box, ref) : null;
+          if (padded) boxValue.set(k, padded);
+          return padded;
         })());
         return boxes.get(k);
       }
@@ -523,6 +528,7 @@
         const m = $("markall"); m.textContent = `Mark all as checked (${todo.length})`; m.hidden = state.tab !== "todo" || todo.length === 0;
       }
       const labelled = themes.length > 3;
+      const tileEls = new Map();
       function tileOf(item, theme, forceLabel) {
         const live = item && item.status !== "unchanged";
         const t = el("button", "tile" + (live ? "" : " dim")); t.type = "button";
@@ -535,7 +541,9 @@
           mark.title = stateLabel; t.append(mark);
           t.setAttribute("aria-label", `${niceId(item.id)}, ${themeLabel(theme)}, ${item.status}, ${stateLabel.toLowerCase()}`);
           if (key(item) === state.sel) t.setAttribute("aria-current", "true");
-          (async () => { const [img, box] = await Promise.all([load(item.after ?? item.before), boxFor(item)]); if (img && box) { draw(canvas, img, box, Math.min(box.w, 360)); requestAnimationFrame(() => canvas.classList.add("ready")); } })();
+          const cachedImg = loaded.get(item.after ?? item.before), cachedBox = boxValue.get(key(item));
+          if (cachedImg && cachedBox) { draw(canvas, cachedImg, cachedBox, Math.min(cachedBox.w, 360)); canvas.classList.add("ready"); }
+          else (async () => { const [img, box] = await Promise.all([load(item.after ?? item.before), boxFor(item)]); if (img && box) { draw(canvas, img, box, Math.min(box.w, 360)); requestAnimationFrame(() => canvas.classList.add("ready")); } })();
           t.onclick = () => select(key(item), true);
         } else { t.append(el("div", "bar")); t.title = "No change in this theme"; t.setAttribute("aria-label", `${niceId(item?.id ?? "")}, ${themeLabel(theme)}: no change`); t.setAttribute("aria-disabled", "true"); t.tabIndex = -1; }
         if (labelled || forceLabel) t.append(el("div", "cap", themeLabel(theme)));
@@ -546,7 +554,7 @@
         const gridCols = `repeat(${n}, minmax(0, 1fr))`;
         const cols = $("cols"); cols.style.gridTemplateColumns = gridCols; cols.replaceChildren(); cols.hidden = labelled;
         if (!labelled) for (const t of themes) cols.append(el("span", "", themeLabel(t)));
-        const list = $("stories"); list.replaceChildren();
+        const list = $("stories"); list.replaceChildren(); tileEls.clear();
         const vis = visibleStories();
         if (!vis.length) { list.append(el("div", "empty", actionable.length === 0 ? "No visual changes in this pull request." : state.tab === "todo" ? "Nothing left to check here." : state.tab === "done" ? "Nothing checked yet. Images you check appear here." : "No rejected images.")); return; }
         for (const s of vis) {
@@ -554,7 +562,11 @@
           if (items.some(i => key(i) === state.sel)) row.setAttribute("aria-current", "true");
           const top = el("div", "top"); top.append(el("span", "", niceId(s.id)), el("span", "n", `${items.filter(i => group(i) === "done").length}/${items.length}`));
           const strip = el("div", "strip"); strip.style.gridTemplateColumns = gridCols;
-          for (const t of themes) strip.append(tileOf(s.byMode.get(t), t));
+          for (const t of themes) {
+            const it = s.byMode.get(t), tile = tileOf(it, t);
+            if (it && it.status !== "unchanged") tileEls.set(key(it), tile);
+            strip.append(tile);
+          }
           row.append(top, strip); list.append(row);
         }
       }
@@ -566,9 +578,12 @@
       }
       function select(k, fromClick) {
         state.sel = k; viewed.add(k); save();
-        if (fromClick && matchMedia("(max-width: 700px)").matches) state.screen = "detail";
-        render();
-        document.querySelector('#stories .tile[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+        if (fromClick && matchMedia("(max-width: 700px)").matches) { state.screen = "detail"; render(); return; }
+        // Selecting changes no counts or membership: move the highlight and redraw the detail, leave the list alone.
+        for (const e of document.querySelectorAll("#stories [aria-current]")) e.removeAttribute("aria-current");
+        const tile = tileEls.get(k);
+        if (tile) { tile.setAttribute("aria-current", "true"); tile.closest(".story")?.setAttribute("aria-current", "true"); tile.scrollIntoView({ block: "nearest" }); }
+        renderDetail();
       }
       function move(delta, within) {
         const items = visibleItems(); if (!items.length) return;
@@ -724,8 +739,13 @@
         else return;
         e.preventDefault();
       });
-      let resizing = 0;
-      window.addEventListener("resize", () => { cancelAnimationFrame(resizing); resizing = requestAnimationFrame(render); });
+      // Only a width change needs a redraw; mobile browsers also fire resize when the address bar slides.
+      let resizing = 0, lastWidth = window.innerWidth;
+      window.addEventListener("resize", () => {
+        if (window.innerWidth === lastWidth) return;
+        lastWidth = window.innerWidth;
+        cancelAnimationFrame(resizing); resizing = requestAnimationFrame(render);
+      });
 
       function render() {
         $("app").dataset.screen = state.screen;
