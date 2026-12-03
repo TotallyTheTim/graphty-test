@@ -360,7 +360,7 @@
       const itemState = i => rejected.has(key(i)) ? "rejected" : submitted.has(key(i)) ? "submitted" : checked.has(key(i)) ? "checked" : "todo";
       const group = i => { const s = itemState(i); return s === "submitted" || s === "checked" ? "done" : s; };
 
-      const state = { tab: "todo", chip: "all", path: [], sel: null, view: "highlight", zoom: "fit", screen: "list" };
+      const state = { tab: "todo", chip: "all", path: [], sel: null, view: "side", zoom: "fit", screen: "list" };
       const uiThemeKey = "visual-review:ui-theme";
       function setUiTheme(v) {
         document.documentElement.dataset.theme = v;
