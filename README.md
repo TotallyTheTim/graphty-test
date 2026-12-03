@@ -45,3 +45,10 @@ GitHub Pages and the Codespace are the only hosting; nothing runs outside GitHub
    `npx visual-review serve --master-run <run id>`, open "main seed", Finish (opens a `visual/seed-<date>` PR).
 2. Merge that PR and make **Visual gate** a required check.
 3. Open a PR that changes a component's style and follow the links in its comment.
+
+## Intro animation
+
+The page opens with a loading card that draws a logo while the screenshots really load, then outlines each block of
+the page and fills it in. It plays once per visit and commit, again on every reload (F5 or Ctrl+Shift+R), and is skipped for reduced motion. Add `?intro=0` to the
+address to skip it, or `?intro=1` to play it again. The logo is `scripts/intro-logo.json` (a neutral placeholder
+mark). To use your own, run `node scripts/svg-to-logo.mjs your-logo.svg`; it converts the SVG paths and writes that file.
