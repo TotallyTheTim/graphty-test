@@ -49,6 +49,6 @@ GitHub Pages and the Codespace are the only hosting; nothing runs outside GitHub
 ## Intro animation
 
 The page opens with a loading card that draws a logo while the screenshots really load, then outlines each block of
-the page and fills it in. It plays once per visit and commit, and is skipped for reduced motion. Add `?intro=0` to the
+the page and fills it in. It plays once per visit and commit, again on every reload (F5 or Ctrl+Shift+R), and is skipped for reduced motion. Add `?intro=0` to the
 address to skip it, or `?intro=1` to play it again. The logo is `scripts/intro-logo.json` (a neutral placeholder
 mark). To use your own, run `node scripts/svg-to-logo.mjs your-logo.svg`; it converts the SVG paths and writes that file.

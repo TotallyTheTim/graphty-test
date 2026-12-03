@@ -811,7 +811,8 @@
         const seenKey = "visual-review:intro:" + data.pr + ":" + data.commit;
         let seen = false; try { seen = sessionStorage.getItem(seenKey) === "1"; } catch {}
         const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (params.get("intro") === "0" || (seen && params.get("intro") !== "1") || reduce || !actionable.length) return;
+        const reloaded = performance.getEntriesByType("navigation")[0]?.type === "reload";
+        if (params.get("intro") === "0" || (seen && !reloaded && params.get("intro") !== "1") || reduce || !actionable.length) return;
         try { sessionStorage.setItem(seenKey, "1"); } catch {}
         const overlay = $("intro"), logoBox = $("intro-logo"); overlay.hidden = false;
         document.documentElement.classList.add("intro-hold");
