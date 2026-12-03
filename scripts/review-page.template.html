@@ -6,7 +6,8 @@
     <title>Visual changes</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" /></noscript>
     <style>
       :root {
         --bg: #f3f3f3;
@@ -189,6 +190,25 @@
       @media (max-width: 700px) { .pinch { display: inline; } }
       .mobilebar { display: none; }
 
+
+      /* intro: loading card, then every block is outlined and filled in */
+      .intro { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: grid; place-items: center; transition: opacity 0.45s ease; }
+      .intro.done { opacity: 0; pointer-events: none; }
+      .intro-card { position: relative; width: min(460px, 86vw); padding: 40px 48px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 20px; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+      .intro.done .intro-card { transform: scale(1.04); }
+      .intro-logo { height: 57px; display: grid; place-items: center; }
+      .intro-logo svg { display: block; overflow: visible; }
+      .intro-title { text-align: center; }
+      .intro-title .kicker { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--link); }
+      .intro-title h1 { margin: 4px 0 0; font-family: var(--display); font-weight: 600; font-size: 34px; line-height: 1.1; }
+      .intro-bar { height: 2px; background: var(--line); }
+      .intro-bar i { display: block; height: 2px; width: 0; background: var(--accent); }
+      .intro-meta { display: flex; justify-content: space-between; font-size: 12px; margin-top: 8px; color: var(--muted); }
+      .intro-meta .count { font-family: ui-monospace, Consolas, monospace; }
+      .intro-hold header, .intro-hold .tree, .intro-hold .listhead, .intro-hold .cols, .intro-hold .story,
+      .intro-hold .dhead, .intro-hold .toolbar, .intro-hold .stagewrap, .intro-hold .dfoot, .intro-hold .mobilebar { opacity: 0; }
+      .intro-hold .pane { border-color: transparent; }
+
       /* dialogs */
       dialog { border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); border-radius: 0; padding: 22px; width: min(460px, 94vw); }
       dialog::backdrop { background: rgb(0 0 0 / 0.45); }
@@ -306,6 +326,17 @@
       </main>
     </div>
 
+
+    <div class="intro" id="intro" aria-live="polite" role="status" hidden>
+      <div class="intro-card">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <div class="intro-logo" id="intro-logo" aria-hidden="true"></div>
+        <div class="intro-title"><div class="kicker">Graphty</div><h1>Comparing components</h1></div>
+        <div><div class="intro-bar"><i id="intro-fill"></i></div>
+          <div class="intro-meta"><span id="intro-stage">Reading capture data</span><span class="count" id="intro-count"></span></div></div>
+      </div>
+    </div>
+
     <dialog id="confirm">
       <h2>Are you sure?</h2>
       <p id="confirm-text"></p>
@@ -412,15 +443,20 @@
         if (!bgCache.has(img)) { const p = readPixels(img, { x: 0, y: 0, w: 1, h: 1 }).data; bgCache.set(img, [p[0], p[1], p[2]]); }
         return bgCache.get(img);
       }
+      // The crop only needs to be close (it is padded by 48px), so look for the content on a quarter-size copy.
       function contentBox(img) {
-        const { data: px, width, height } = readPixels(img);
+        const S = 4, w = Math.max(1, Math.ceil(img.naturalWidth / S)), h = Math.max(1, Math.ceil(img.naturalHeight / S));
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        ctx.imageSmoothingEnabled = true; ctx.drawImage(img, 0, 0, w, h);
+        const px = ctx.getImageData(0, 0, w, h).data;
         const [br, bg, bb] = [px[0], px[1], px[2]];
-        let x0 = width, y0 = height, x1 = -1, y1 = -1;
-        for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-          const i = (y * width + x) * 4;
-          if (Math.abs(px[i] - br) + Math.abs(px[i + 1] - bg) + Math.abs(px[i + 2] - bb) > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          if (Math.abs(px[i] - br) + Math.abs(px[i + 1] - bg) + Math.abs(px[i + 2] - bb) > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
         }
-        return x1 < 0 ? { x: 0, y: 0, w: width, h: height } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+        return x1 < 0 ? { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight } : { x: x0 * S, y: y0 * S, w: (x1 - x0 + 1) * S, h: (y1 - y0 + 1) * S };
       }
       const union = (a, b) => { if (!a) return b; const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; };
       function pad(box, img, m = 48) {
@@ -529,6 +565,18 @@
       }
       const labelled = themes.length > 3;
       const tileEls = new Map();
+      // Decoding a full-size screenshot costs tens of milliseconds, so thumbnails paint one per task and only near the
+      // viewport; the page (and the intro) stays responsive while 100+ images arrive.
+      const paintQueue = []; let painting = false;
+      async function drain() {
+        painting = true;
+        while (paintQueue.length) { await paintQueue.shift()(); await new Promise(r => setTimeout(r, 0)); }
+        painting = false;
+      }
+      const paintObserver = new IntersectionObserver(entries => {
+        for (const e of entries) if (e.isIntersecting) { paintObserver.unobserve(e.target); paintQueue.push(e.target.paint); }
+        if (!painting && paintQueue.length) drain();
+      }, { rootMargin: "300px" });
       function tileOf(item, theme, forceLabel) {
         const live = item && item.status !== "unchanged";
         const t = el("button", "tile" + (live ? "" : " dim")); t.type = "button";
@@ -543,7 +591,10 @@
           if (key(item) === state.sel) t.setAttribute("aria-current", "true");
           const cachedImg = loaded.get(item.after ?? item.before), cachedBox = boxValue.get(key(item));
           if (cachedImg && cachedBox) { draw(canvas, cachedImg, cachedBox, Math.min(cachedBox.w, 360)); canvas.classList.add("ready"); }
-          else (async () => { const [img, box] = await Promise.all([load(item.after ?? item.before), boxFor(item)]); if (img && box) { draw(canvas, img, box, Math.min(box.w, 360)); requestAnimationFrame(() => canvas.classList.add("ready")); } })();
+          else {
+            t.paint = async () => { const [img, box] = await Promise.all([load(item.after ?? item.before), boxFor(item)]); if (img && box) { draw(canvas, img, box, Math.min(box.w, 360)); requestAnimationFrame(() => canvas.classList.add("ready")); } };
+            paintObserver.observe(t);
+          }
           t.onclick = () => select(key(item), true);
         } else { t.append(el("div", "bar")); t.title = "No change in this theme"; t.setAttribute("aria-label", `${niceId(item?.id ?? "")}, ${themeLabel(theme)}: no change`); t.setAttribute("aria-disabled", "true"); t.tabIndex = -1; }
         if (labelled || forceLabel) t.append(el("div", "cap", themeLabel(theme)));
@@ -751,7 +802,126 @@
         $("app").dataset.screen = state.screen;
         renderTree(); renderTabs(); renderList(); renderDetail(); updateSubmit();
       }
-      ensureSelection(); render();
+
+      // ---------- intro ----------
+      // Draws the logo while the screenshots really load, then outlines every block of the page and fills it in.
+      // Plays once per visit and commit; skipped for reduced motion, ?intro=0, or when there is nothing to load.
+      function startIntro() {
+        const params = new URLSearchParams(location.search);
+        const seenKey = "visual-review:intro:" + data.pr + ":" + data.commit;
+        let seen = false; try { seen = sessionStorage.getItem(seenKey) === "1"; } catch {}
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (params.get("intro") === "0" || (seen && params.get("intro") !== "1") || reduce || !actionable.length) return;
+        try { sessionStorage.setItem(seenKey, "1"); } catch {}
+        const overlay = $("intro"), logoBox = $("intro-logo"); overlay.hidden = false;
+        document.documentElement.classList.add("intro-hold");
+
+        const L = data.logo; let logo = null;
+        const uOf = (x, y) => 0.8 * x / L.w + 0.2 * y / L.h;
+        const fillOf = f => f === "ink" ? "var(--ink)" : f === "accent" ? "var(--accent)" : f === "#000" ? "var(--ink)" : f;
+        if (L) {
+          const paths = fn => L.shapes.map(s => '<path d="' + s.d + '" ' + fn(s) + '></path>').join("");
+          let dots = "";
+          for (const s of L.shapes) for (const [x, y] of s.pts) dots += '<rect x="-0.9" y="-0.9" width="1.8" height="1.8" transform="translate(' + x + " " + y + ') scale(0)" data-x="' + x + '" data-y="' + y + '" data-u="' + uOf(x, y).toFixed(4) + '"></rect>';
+          logoBox.innerHTML = '<svg height="57" width="' + (57 * (L.w + 4) / (L.h + 4)).toFixed(1) + '" viewBox="-2 -2 ' + (L.w + 4) + " " + (L.h + 4) + '"><defs><clipPath id="introFillClip"><polygon></polygon></clipPath><clipPath id="introLineClip"><polygon></polygon></clipPath></defs>' +
+            '<g clip-path="url(#introLineClip)" style="fill:none;stroke:color-mix(in srgb, var(--accent) 70%, transparent);stroke-width:0.4;stroke-linejoin:round">' + paths(() => 'data-line="1"') + "</g>" +
+            '<g clip-path="url(#introFillClip)">' + paths(s => 'style="fill:' + fillOf(s.fill) + '"') + "</g>" +
+            '<g style="fill:var(--bg);stroke:var(--accent);stroke-width:0.35">' + dots + "</g></svg>";
+          logo = {
+            polys: [...logoBox.querySelectorAll("polygon")],
+            lines: [...logoBox.querySelectorAll("[data-line]")].map((n, i) => { const len = n.getTotalLength(); n.style.strokeDasharray = Array(Math.ceil(len / 2.4) * 2).fill(1.2).join(" ") + " 0 " + (len + 3).toFixed(1); return { n, len, u: Math.min(...L.shapes[i].pts.map(p => uOf(p[0], p[1]))) }; }),
+            dots: [...logoBox.querySelectorAll("rect")].map(n => ({ n, u: +n.dataset.u, at: "translate(" + n.dataset.x + " " + n.dataset.y + ") scale(" })),
+          };
+        }
+        const clamp = x => Math.max(0, Math.min(1, x));
+        function drawLogo(p) {
+          if (!logo) return;
+          const front = (p - 0.03) / 0.42, wipe = (p - 0.42) / 0.5 * 1.15 - 0.05;
+          for (const d of logo.dots) { const a = clamp((front - d.u) / 0.06), o = clamp((wipe - d.u + 0.03) / 0.05); d.n.setAttribute("transform", d.at + ((a + 0.5 * Math.sin(a * Math.PI)) * (1 - o)).toFixed(3) + ")"); }
+          for (const l of logo.lines) l.n.style.strokeDashoffset = (l.len * (1 - clamp((p - 0.1 - l.u * 0.42) / 0.2))).toFixed(2);
+          const xa = y => ((wipe - 0.2 * y / L.h) * L.w / 0.8).toFixed(2), top = -6, bottom = L.h + 6;
+          logo.polys[0].setAttribute("points", "-60," + top + " " + xa(top) + "," + top + " " + xa(bottom) + "," + bottom + " -60," + bottom);
+          logo.polys[1].setAttribute("points", xa(top) + "," + top + " " + (L.w + 60) + "," + top + " " + (L.w + 60) + "," + bottom + " " + xa(bottom) + "," + bottom);
+        }
+        drawLogo(0);
+
+        // Real progress: every screenshot is fetched into the browser cache, then the ones on the first screen are
+        // decoded and cropped (decoding all of them up front would freeze the animation). Each crop hands the thread back.
+        const srcs = [...new Set(actionable.flatMap(i => [i.before, i.after]).filter(Boolean))];
+        const firstScreen = visibleItems().slice(0, 12);
+        let fetched = 0, boxed = 0;
+        const work = Promise.all(srcs.map(s => fetch(s).then(r => r.blob()).catch(() => null).then(() => { fetched++; }))).then(async () => {
+          for (const i of firstScreen) { await boxFor(i); boxed++; await new Promise(r => setTimeout(r, 0)); }
+        });
+        const target = () => 0.85 * fetched / Math.max(1, srcs.length) + 0.15 * boxed / Math.max(1, firstScreen.length);
+        const t0 = performance.now(), minMs = 2400;
+        const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        let finished = false;
+        work.then(() => { finished = true; });
+        const tick = now => {
+          const p = Math.min(finished ? 1 : Math.min(target(), 0.985), ease(clamp((now - t0) / minMs)));
+          $("intro-fill").style.width = (p * 100).toFixed(1) + "%";
+          $("intro-count").textContent = Math.round(p * srcs.length) + " / " + srcs.length;
+          $("intro-stage").textContent = p < 0.3 ? "Reading capture data" : p < 0.85 ? "Loading images" : p < 1 ? "Cropping to components" : "Ready";
+          drawLogo(p);
+          if (p < 1) requestAnimationFrame(tick); else setTimeout(handOver, 350);
+        };
+        requestAnimationFrame(tick);
+
+        function handOver() {
+          render();
+          overlay.classList.add("done");
+          runReveal();
+          setTimeout(() => { overlay.hidden = true; }, 480);
+        }
+
+        function runReveal() {
+          const vw = innerWidth, vh = innerHeight, easing = "cubic-bezier(.3,.7,.2,1)";
+          const layer = document.createElement("div");
+          layer.style.cssText = "position:fixed;inset:0;z-index:15;pointer-events:none;overflow:hidden";
+          document.body.append(layer);
+          const anims = [];
+          const lineColor = "color-mix(in srgb, var(--accent) 60%, transparent)";
+          const dash = "background:repeating-linear-gradient(135deg," + lineColor + " 0 3px,transparent 3px 6px);";
+          const dot = "width:5px;height:5px;margin:-2px 0 0 -2px;box-sizing:border-box;border:1px solid var(--accent);background:var(--bg);";
+          const add = (css, frames, delay, duration, fadeAt) => {
+            const n = document.createElement("div"); n.style.cssText = "position:absolute;" + css; layer.append(n);
+            anims.push(n.animate(frames, { delay, duration, easing, fill: "both" }));
+            anims.push(n.animate([{ opacity: 1 }, { opacity: 0 }], { delay: fadeAt, duration: 420, fill: "forwards" }));
+          };
+          const H = [], V = [], D = [];
+          const covH = (y, a, b) => H.some(l => Math.abs(l[0] - y) <= 1 && l[1] <= a + 1 && l[2] >= b - 1) || (H.push([y, a, b]), false);
+          const covV = (x, a, b) => V.some(l => Math.abs(l[0] - x) <= 1 && l[1] <= a + 1 && l[2] >= b - 1) || (V.push([x, a, b]), false);
+          const covD = (x, y) => D.some(d => Math.abs(d[0] - x) <= 2 && Math.abs(d[1] - y) <= 2) || (D.push([x, y]), false);
+          const sx = [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], sy = [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }];
+          const pop = [{ transform: "scale(0)" }, { transform: "scale(1.5)", offset: 0.6 }, { transform: "scale(1)" }];
+          let end = 0;
+          const blocks = document.querySelectorAll("header, .tree, .listhead, .cols, .story, .dhead, .toolbar, .stagewrap, .dfoot, .mobilebar");
+          for (const el of blocks) {
+            const r = el.getBoundingClientRect();
+            if (r.top >= vh || r.left >= vw || r.width < 2 || r.height < 2) { el.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 800, duration: 400, fill: "both" }); continue; }
+            const x = Math.round(r.left), y = Math.round(r.top), w = Math.round(Math.min(r.right, vw)) - x - 1, h = Math.round(Math.min(r.bottom, vh)) - y - 1;
+            const s = 250 + (0.55 * r.left / vw + 0.45 * r.top / vh) * 1300, fade = s + 780;
+            covH(y, x, x + w) || add(dash + "left:" + x + "px;top:" + y + "px;width:" + w + "px;height:1px", sx, s + 100, 300, fade);
+            covV(x, y, y + h) || add(dash + "left:" + x + "px;top:" + y + "px;width:1px;height:" + h + "px", sy, s + 100, 300, fade);
+            covV(x + w, y, y + h) || add(dash + "left:" + (x + w) + "px;top:" + y + "px;width:1px;height:" + h + "px", sy, s + 400, 300, fade);
+            covH(y + h, x, x + w) || add(dash + "left:" + x + "px;top:" + (y + h) + "px;width:" + w + "px;height:1px", sx, s + 400, 300, fade);
+            covD(x, y) || add(dot + "left:" + x + "px;top:" + y + "px", pop, s, 180, fade);
+            covD(x + w, y) || add(dot + "left:" + (x + w) + "px;top:" + y + "px", pop, s + 380, 180, fade);
+            covD(x, y + h) || add(dot + "left:" + x + "px;top:" + (y + h) + "px", pop, s + 380, 180, fade);
+            covD(x + w, y + h) || add(dot + "left:" + (x + w) + "px;top:" + (y + h) + "px", pop, s + 680, 180, fade);
+            anims.push(el.animate([{ opacity: 0 }, { opacity: 1 }], { delay: s + 740, duration: 480, easing: "ease-out", fill: "both" }));
+            end = Math.max(end, fade + 500);
+          }
+          setTimeout(() => {
+            document.documentElement.classList.remove("intro-hold");
+            for (const a of anims) a.cancel();
+            layer.remove();
+          }, end + 150);
+        }
+      }
+
+      ensureSelection(); render(); startIntro();
     </script>
   </body>
 </html>

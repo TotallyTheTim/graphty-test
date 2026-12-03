@@ -55,7 +55,11 @@ const preferredThemes = ["light", "dark", "high-contrast", "ocean", "midnight", 
 const modes = [...new Set(results.items.map(i => i.mode))];
 const themes = [...preferredThemes.filter(m => modes.includes(m)), ...modes.filter(m => !preferredThemes.includes(m))];
 
+let logo = null;
+try { logo = JSON.parse(readFileSync(new URL("./intro-logo.json", import.meta.url), "utf8")); } catch {}
+
 const data = {
+  logo,
   themes,
   pr: option("pr"),
   commit: String(results.headSha ?? results.commit ?? "").slice(0, 7),
