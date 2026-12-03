@@ -225,9 +225,23 @@
         .legend.ft i { width: 14px; height: 14px; display: inline-block; }
         .keys { display: none; }
       }
+      /* empty states: the list and detail panes become one message */
+      .panes.is-empty { grid-template-columns: 190px minmax(0, 1fr); }
+      .panes.is-empty .detail { display: none; }
+      #stories { flex: 1; display: flex; flex-direction: column; }
+      .story { flex: none; }
+      .emptywrap { flex: 1; display: grid; place-items: center; padding: 32px 20px; min-height: 360px; }
+      .emptycard { position: relative; width: min(420px, 100%); border: 1px solid var(--line); padding: 36px 40px 30px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+      .emptymark { width: 32px; height: 32px; border: 1.5px solid var(--ink); background: var(--bg); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; line-height: 1; }
+      .emptymark.filled { background: var(--ink); color: var(--bg); }
+      .emptycard h2 { margin: 8px 0 0; font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.1; text-wrap: balance; }
+      .emptycard p { margin: 0; color: var(--muted); max-width: 34ch; text-wrap: pretty; }
+      .emptycard .btn { margin-top: 10px; }
+      .textbtn { border: 0; background: transparent; color: var(--link); text-decoration: underline; font-size: 13.5px; padding: 6px 4px; cursor: pointer; }
       /* tablet */
       @media (max-width: 1000px) {
         .panes { grid-template-columns: 330px minmax(0, 1fr); }
+        .panes.is-empty { grid-template-columns: minmax(0, 1fr); }
         .sidebar { display: none; }
         #compselect { display: block; }
         .actions .wide { display: none; }
@@ -309,7 +323,7 @@
       </header>
       <div class="notice" id="notice" role="status" aria-live="polite"></div>
       </div>
-      <main class="panes">
+      <main class="panes" id="panes">
         <nav class="pane sidebar"><div class="tree" id="tree"></div></nav>
         <section class="pane listpane" id="listpane">
           <div class="listhead">
@@ -557,10 +571,11 @@
           b.append(document.createTextNode(`${cap(s)} ${n}`)); b.setAttribute("aria-pressed", String(state.chip === s));
           b.onclick = () => { state.chip = s; ensureSelection(); render(); }; chips.append(b);
         }
+        chips.hidden = (() => { const k = emptyKind(); return k !== null && k !== "filtered"; })();
         const mobile = matchMedia("(max-width: 700px)").matches;
         if (mobile) chips.prepend(compSelect); else $("listpane").querySelector(".listhead").prepend(compSelect);
         const todo = visibleItems().filter(i => itemState(i) === "todo");
-        $("m-markall").textContent = `Mark all (${todo.length})`;
+        $("m-markall").textContent = `Mark all (${todo.length})`; $("m-markall").hidden = todo.length === 0;
         const m = $("markall"); m.textContent = `Mark all as checked (${todo.length})`; m.hidden = state.tab !== "todo" || todo.length === 0;
       }
       const labelled = themes.length > 3;
@@ -600,6 +615,62 @@
         if (labelled || forceLabel) t.append(el("div", "cap", themeLabel(theme)));
         return t;
       }
+      // Why the list is empty decides what it says: nothing changed, everything reviewed, an empty tab, or filters.
+      function emptyKind() {
+        if (visibleStories().length) return null;
+        if (!actionable.length) return "none";
+        return actionable.some(i => group(i) === state.tab) ? "filtered" : state.tab;
+      }
+      function emptyState() {
+        const kind = emptyKind();
+        const counts = { todo: 0, done: 0, rejected: 0 };
+        for (const i of actionable) counts[group(i)]++;
+        const nPending = pending().length, nSubmitted = actionable.filter(i => itemState(i) === "submitted").length;
+        const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+        const leftOut = counts.rejected > 0 ? ` ${plural(counts.rejected, "rejected image", "rejected images")} will be left out.` : "";
+        const goTo = (tab, label) => { const b = el("button", "textbtn", label); b.onclick = () => { state.tab = tab; ensureSelection(); render(); }; return b; };
+        let glyph = "", filled = false, title = "", body = "", actions = [];
+        if (kind === "none") {
+          glyph = "="; title = "No visual changes"; body = "Every story looks the same as its baseline in this pull request.";
+          if (data.storybookUrl) { const a = el("a", "textbtn", "Open Storybook"); a.href = data.storybookUrl; a.target = "_blank"; a.rel = "noopener"; actions.push(a); }
+        } else if (kind === "filtered") {
+          glyph = "?"; title = "Nothing matches these filters";
+          body = `There are ${plural(actionable.filter(i => group(i) === state.tab).length, "image", "images")} in this tab, but none with the current component and status filters.`;
+          const b = el("button", "btn", "Clear filters"); b.onclick = () => { state.chip = "all"; state.path = []; ensureSelection(); render(); }; actions.push(b);
+        } else if (kind === "todo") {
+          filled = true; glyph = "\u2713";
+          if (nPending > 0) {
+            const unseeded = actionable.filter(i => itemState(i) === "checked" && !submittable(i)).length;
+            title = "Everything is marked as checked"; body = `${plural(nPending, "image is", "images are")} ready to approve.${unseeded ? ` ${plural(unseeded, "unseeded image cannot", "unseeded images cannot")} be approved yet.` : ""}${leftOut}`;
+            if (data.dispatch) { const b = el("button", "btn primary reg", `Submit approvals (${nPending})`); b.onclick = submit; actions.push(b); }
+            actions.push(goTo("done", "Look through checked images again"));
+          } else if (nSubmitted > 0) {
+            glyph = "\u2191"; title = "All approvals submitted";
+            body = `${plural(nSubmitted, "image was", "images were")} sent to Graphty. The new baselines land on the branch when the Approve workflow finishes.${leftOut}`;
+            if (data.dispatch) { const a = el("a", "textbtn", "Follow the Approve workflow"); a.href = `https://github.com/${data.dispatch.repo}/actions/workflows/approve.yml`; a.target = "_blank"; a.rel = "noopener"; actions.push(a); }
+            actions.push(goTo("done", "Look through checked images again"));
+          } else if (counts.done > 0) {
+            title = "Everything is marked as checked"; body = `Unseeded images cannot be approved until the default branch has baselines.${leftOut}`;
+            actions.push(goTo("done", "Look through checked images again"));
+          } else {
+            glyph = "\u00d7"; filled = false; title = "Everything is reviewed";
+            body = `${plural(counts.rejected, "image was", "images were")} rejected and will be left out. There is nothing to submit.`;
+            actions.push(goTo("rejected", "Look through rejected images again"));
+          }
+        } else if (kind === "done") {
+          title = "Nothing checked yet"; body = "Images you mark as checked appear here.";
+          if (counts.todo > 0) actions.push(goTo("todo", `Go to the images to check (${counts.todo})`));
+        } else {
+          title = "No rejected images"; body = "Images you reject appear here and are left out of Submit approvals.";
+          if (counts.todo > 0) actions.push(goTo("todo", `Go to the images to check (${counts.todo})`));
+        }
+        const wrap = el("div", "emptywrap"), card = el("div", "emptycard");
+        wrap.setAttribute("role", "status");
+        for (const c of ["tl", "tr", "bl", "br"]) card.append(el("span", "corner " + c));
+        card.append(el("span", "emptymark" + (filled ? " filled" : ""), glyph), el("h2", "", title), el("p", "", body), ...actions);
+        wrap.append(card);
+        return wrap;
+      }
       function renderList() {
         const n = Math.min(themes.length, 3);
         const gridCols = `repeat(${n}, minmax(0, 1fr))`;
@@ -607,7 +678,7 @@
         if (!labelled) for (const t of themes) cols.append(el("span", "", themeLabel(t)));
         const list = $("stories"); list.replaceChildren(); tileEls.clear();
         const vis = visibleStories();
-        if (!vis.length) { list.append(el("div", "empty", actionable.length === 0 ? "No visual changes in this pull request." : state.tab === "todo" ? "Nothing left to check here." : state.tab === "done" ? "Nothing checked yet. Images you check appear here." : "No rejected images.")); return; }
+        if (!vis.length) { cols.hidden = true; list.append(emptyState()); return; }
         for (const s of vis) {
           const items = storyItems(s); const row = el("div", "story" + (labelled ? " tiles-labelled" : ""));
           if (items.some(i => key(i) === state.sel)) row.setAttribute("aria-current", "true");
@@ -800,6 +871,7 @@
 
       function render() {
         $("app").dataset.screen = state.screen;
+        $("panes").classList.toggle("is-empty", visibleStories().length === 0);
         renderTree(); renderTabs(); renderList(); renderDetail(); updateSubmit();
       }
 
