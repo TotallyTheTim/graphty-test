@@ -27,7 +27,7 @@ withDefaults(
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 20px;
   border: 1px solid transparent;
   border-radius: 6px;
   font: inherit;
