@@ -25,7 +25,10 @@ const shown = [];
 const counts = {};
 for (const item of results.items) {
   counts[item.status] = (counts[item.status] ?? 0) + 1;
-  if (item.status === "unchanged") continue;
+  if (item.status === "unchanged") {
+    shown.push({ id: item.id, mode: item.mode, status: "unchanged", changedPixels: null, size: null, after: null, before: null });
+    continue;
+  }
   const entry = {
     id: item.id,
     mode: item.mode,
@@ -48,7 +51,12 @@ for (const item of results.items) {
   shown.push(entry);
 }
 
+const preferredThemes = ["light", "dark", "high-contrast", "ocean", "midnight", "dark-high-contrast"];
+const modes = [...new Set(results.items.map(i => i.mode))];
+const themes = [...preferredThemes.filter(m => modes.includes(m)), ...modes.filter(m => !preferredThemes.includes(m))];
+
 const data = {
+  themes,
   pr: option("pr"),
   commit: String(results.headSha ?? results.commit ?? "").slice(0, 7),
   capturedAt: results.capturedAt,
